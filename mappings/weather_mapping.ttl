@@ -1,0 +1,54 @@
+@prefix rr: <http://www.w3.org/ns/r2rml#> .
+@prefix rml: <http://semweb.mmlab.be/ns/rml#> .
+@prefix ql: <http://semweb.mmlab.be/ns/ql#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix ex: <http://example.org/aviation/> .
+@base <http://example.org/aviation/mappings/> .
+
+<#WeatherObservationMap>
+    a rr:TriplesMap ;
+    rml:logicalSource [
+        rml:source "data/weather/metar.json" ;
+        rml:referenceFormulation ql:JSONPath ;
+        rml:iterator "$[*]"
+    ] ;
+    rr:subjectMap [
+        rr:template "http://example.org/aviation/weather/{$.station_id}/{$.observation_time}" ;
+        rr:class sosa:Observation
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate ex:observedAtAirport ;
+        rr:objectMap [
+            rr:template "http://example.org/aviation/airport/{$.station_id}" ;
+            rr:termType rr:IRI
+        ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate sosa:resultTime ;
+        rr:objectMap [ rml:reference "$.observation_time" ; rr:datatype xsd:dateTime ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate ex:temperatureCelsius ;
+        rr:objectMap [ rml:reference "$.temp_c" ; rr:datatype xsd:decimal ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate ex:windSpeedKnots ;
+        rr:objectMap [ rml:reference "$.wind_speed_kt" ; rr:datatype xsd:decimal ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate ex:windGustKnots ;
+        rr:objectMap [ rml:reference "$.wind_gust_kt" ; rr:datatype xsd:decimal ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate ex:flightCategory ;
+        rr:objectMap [ rml:reference "$.flight_category" ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate ex:visibilityStatuteMilesRaw ;
+        rr:objectMap [ rml:reference "$.visibility_statute_mi" ]
+    ] ;
+    rr:predicateObjectMap [
+        rr:predicate ex:rawMetar ;
+        rr:objectMap [ rml:reference "$.raw_text" ]
+    ] .

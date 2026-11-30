@@ -13,3 +13,16 @@ The raw Kaggle dataset (`Global Flights, Airports & Airlines`) is preprocessed o
 Place the raw Kaggle CSVs in `data/raw_airports_data/`, then run:
 ```bash
 python scripts/preprocess_airports.py
+```
+
+## Generate the RDF Graph
+
+From the project root, run RMLMapper with Java 21 or later to generate the airport, route, and weather data:
+
+```powershell
+java -jar .\rmlmapper-8.1.0-r380-all.jar --mappingfile .\mappings\airports_mapping.ttl --outputfile .\output\airports.ttl --serialization turtle
+java -jar .\rmlmapper-8.1.0-r380-all.jar --mappingfile .\mappings\routes_mapping.ttl --outputfile .\output\routes.ttl --serialization turtle
+java -jar .\rmlmapper-8.1.0-r380-all.jar --mappingfile .\mappings\weather_mapping.ttl --outputfile .\output\weather.ttl --serialization turtle
+```
+
+All three mappings use the airport IRI pattern `http://example.org/aviation/airport/{icao_code}`. Routes link their departure and arrival airports to these IRIs; weather observations link to the same airport IRIs with `ex:observedAtAirport`.

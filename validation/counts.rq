@@ -1,0 +1,10 @@
+# Technical infrastructure check only; not a competency question.
+PREFIX schema: <https://schema.org/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+SELECT ?type (COUNT(DISTINCT ?resource) AS ?count)
+WHERE {
+  VALUES ?type { schema:Airport schema:Flight sosa:Observation }
+  ?resource a ?type .
+}
+GROUP BY ?type
+ORDER BY ?type

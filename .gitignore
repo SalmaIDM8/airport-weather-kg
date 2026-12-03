@@ -1,0 +1,46 @@
+# Machine-specific editor settings
+/.vscode/
+/.idea/
+/.settings/
+/.classpath
+/.project
+*.iml
+
+# Java compilation and locally downloaded tools (Corese / RMLMapper)
+/.java-build/
+/bin/
+/target/
+/build/
+*.class
+*.jar
+hs_err_pid*.log
+replay_pid*.log
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local configuration and credentials; keep sanitized examples shareable
+.env
+.env.*
+!.env.example
+!.env.sample
+/.aws/
+
+# Generated validation report includes local absolute paths
+/validation/report.json
+
+# Logs, temporary files and operating-system metadata
+*.log
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini

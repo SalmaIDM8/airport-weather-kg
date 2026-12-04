@@ -1,0 +1,201 @@
+"""Run Corese and compare ALL returned cells with an independent CSV/JSON calculation.
+
+Usage: python -B queries/verify.py [--corese-home PATH]
+Only Python's standard library and the existing Corese/Java installation are used.
+All generated files stay in queries/results/; existing validation files are not run or changed.
+"""
+import argparse
+import collections
+import csv
+from decimal import Decimal
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+
+ROOT = Path(__file__).resolve().parent.parent
+RESULTS = ROOT / "queries" / "results"
+NUMERIC = {"temperatureCelsius", "windSpeedKnots", "score", "distanceKm", "visibilityMinimumMiles"}
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def protected_hashes():
+    paths = [p for d in ("data", "mappings", "output", "scripts", "validation")
+             for p in (ROOT / d).rglob("*") if p.is_file()]
+    paths += [ROOT / name for name in ("README.md", "requirements.txt", ".gitignore")]
+    paths += [ROOT / "queries" / name for name in ("q1.rq", "q2.rq", "q4.rq")]
+    return {p.relative_to(ROOT).as_posix(): sha(p) for p in paths}
+
+
+def csv_rows(relative):
+    with (ROOT / relative).open(encoding="utf-8-sig", newline="") as file:
+        return list(csv.DictReader(file))
+
+
+def visibility_value(value):
+    """Return the minimum visibility and its bound flag; never infer an exact n from n+."""
+    match = re.fullmatch(r"([0-9]+(?:[.][0-9]+)?)(\+)?", value) if isinstance(value, str) else None
+    return (Decimal(match[1]), bool(match[2])) if match else None
+
+
+def normalize(row):
+    return {key: (Decimal(str(value)) if key in NUMERIC else
+                  str(value).lower() == "true" if key == "visibilityIsLowerBound" else value) if value is not None else None
+            for key, value in row.items()}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--corese-home", type=Path, default=Path("C:/Program Files/Corese GUI"))
+    args = parser.parse_args()
+    before = protected_hashes()
+    airports_list = csv_rows("data/airports/airports.csv")
+    airports = {a["icao_code"]: a for a in airports_list}
+    routes = csv_rows("data/airports/routes.csv")
+    observations = json.loads((ROOT / "data/weather/metar.json").read_text(encoding="utf-8"))
+    weather = {w["station_id"]: w for w in observations}
+    if len(airports) != len(airports_list) or len(weather) != len(observations):
+        raise RuntimeError("Multiple airport/observation records: do not silently choose one")
+    distances = collections.defaultdict(set)
+    nonstop = set()
+    for route in routes:
+        pair = route["src_icao"], route["dst_icao"]
+        distances[pair].add(Decimal(route["distance_km"]))
+        if route["stops"] == "0":
+            nonstop.add(pair)
+    conflicts = {str(pair): sorted(map(str, values)) for pair, values in distances.items() if len(values) != 1}
+    if conflicts:
+        raise RuntimeError(f"Conflicting source distances; a business decision is required: {conflicts}")
+    distance = {pair: next(iter(values)) for pair, values in distances.items()}
+
+    java = args.corese_home / "runtime/bin/java.exe"
+    app = args.corese_home / "app"
+    if not java.is_file() or not (app / "corese-core-4.6.5.jar").is_file():
+        raise RuntimeError("Existing Corese 4.6.5 / bundled Java not found; no installation attempted")
+    classpath = os.pathsep.join(str(p) for p in sorted(app.glob("*.jar")) if not p.name.startswith("corese-gui-"))
+    subprocess.run([str(java), "-Xmx2g", "-Dfile.encoding=UTF-8", "-Djava.awt.headless=true",
+                    "--class-path", classpath, str(ROOT / "queries/RunQueries.java"), str(ROOT)],
+                   cwd=ROOT, check=True)
+
+    expected = {name: {} for name in ("q1", "q2", "q4", "q6")}
+    adverse = {"IFR", "LIFR"}
+
+    def endpoints(pair):
+        departure, arrival = pair
+        return dict(departureIcao=departure, departureName=airports[departure]["name"],
+                    arrivalIcao=arrival, arrivalName=airports[arrival]["name"])
+
+    for pair, km in distance.items():
+        departure, arrival = pair
+        dw, aw = weather.get(departure, {}), weather.get(arrival, {})
+        dc, ac = dw.get("flight_category"), aw.get("flight_category")
+        if dc is not None and ac is not None and dc != ac:
+            expected["q1"][pair] = dict(endpoints(pair), departureCategory=dc, arrivalCategory=ac,
+                                        departureTime=dw["observation_time"], arrivalTime=aw["observation_time"])
+        score = int(dc in adverse) + int(ac in adverse)
+        if score:
+            expected["q4"][pair] = dict(endpoints(pair), departureCategory=dc, arrivalCategory=ac,
+                                        score=score, distanceKm=km)
+        if pair not in nonstop:
+            continue
+        if departure == "LFPG":
+            expected["q2"][(arrival,)] = dict(arrivalIcao=arrival, arrivalName=airports[arrival]["name"],
+                arrivalCategory=ac, temperatureCelsius=aw.get("temp_c"), windSpeedKnots=aw.get("wind_speed_kt"),
+                observationTime=aw.get("observation_time"))
+        wind, visibility = aw.get("wind_speed_kt"), aw.get("visibility_statute_mi")
+        if km >= 1000 or wind is None or wind >= 15:
+            continue
+        interpreted = visibility_value(visibility)
+        if interpreted is not None and interpreted[0] >= 5:
+            expected["q6"][pair] = dict(endpoints(pair), distanceKm=km, windSpeedKnots=wind,
+                visibilityRaw=visibility, visibilityMinimumMiles=interpreted[0],
+                visibilityIsLowerBound=interpreted[1], observationTime=aw["observation_time"])
+
+    failures = []
+    summary = {"distance_conflicts_sources": conflicts, "source_directed_pairs": len(distance),
+               "verification": "All Corese rows and cells compared with independent prepared CSV / JSON calculations",
+               "q6_visibility_semantics": "Ordinary values are exact; n+ is a lower bound, admitted only when n >= 5",
+               "queries": {}}
+    audits = {"q1": 14563, "q2": 236, "q6": 8703}
+    for name in expected:
+        result = json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8"))
+        rows = result["rows"]
+        keyfields = ("arrivalIcao",) if name == "q2" else ("departureIcao", "arrivalIcao")
+        actual = {tuple(row[key] for key in keyfields): normalize(row) for row in rows}
+        reference = {key: normalize(row) for key, row in expected[name].items()}
+        duplicate_count = len(rows) - len(actual)
+        missing, extra = reference.keys() - actual.keys(), actual.keys() - reference.keys()
+        mismatches = [key for key in reference.keys() & actual.keys() if reference[key] != actual[key]]
+        column_mismatch = set(result["columns"]) != set(next(iter(reference.values())))
+        sortkey = (lambda row: (-Decimal(row["score"]), -Decimal(row["distanceKm"]), row["departureIcao"], row["arrivalIcao"])) if name == "q4" else (lambda row: tuple(row[key] for key in keyfields))
+        sorted_ok = [sortkey(row) for row in rows] == sorted(sortkey(row) for row in rows)
+        ok = not (duplicate_count or missing or extra or mismatches or column_mismatch) and sorted_ok
+        if name in audits:
+            ok = ok and len(rows) == audits[name]
+        if not ok:
+            failures.append(name)
+        details = dict(corese_rows=len(rows), source_expected_rows=len(reference),
+                       audit_reference=audits.get(name), business_duplicates=duplicate_count,
+                       missing_pairs=len(missing), extra_pairs=len(extra), mismatched_rows=len(mismatches),
+                       column_mismatch=column_mismatch, order_verified=sorted_ok, passed=ok,
+                       query_ms=result["query_ms"], columns=result["columns"],
+                       missing_cells={col: sum(row[col] is None for row in rows) for col in result["columns"]},
+                       examples=rows[:3])
+        if name == "q4":
+            details["scores"] = dict(collections.Counter(row["score"] for row in rows))
+            details["example_with_unknown_category"] = next((row for row in rows if row["departureCategory"] is None or row["arrivalCategory"] is None), None)
+        if name == "q2":
+            details["destinations_with_observation"] = sum(row["observationTime"] is not None for row in rows)
+            details["example_without_observation"] = next((row for row in rows if row["observationTime"] is None), None)
+        if name == "q6":
+            details["visibility_raw_counts"] = dict(collections.Counter(row["visibilityRaw"] for row in rows))
+            details["visibility_kind_counts"] = dict(collections.Counter(
+                "lower_bound" if normalize(row)["visibilityIsLowerBound"] else "exact" for row in rows))
+            invalid = [row for row in rows if visibility_value(row["visibilityRaw"]) is None
+                       or visibility_value(row["visibilityRaw"])[0] < 5]
+            details["invalid_or_below_threshold_visibility"] = len(invalid)
+            if invalid:
+                failures.append("q6_invalid_visibility")
+        summary["queries"][name] = details
+        print(f"VERIFY {name.upper()}: {len(rows)} rows; {duplicate_count} duplicates; {len(mismatches)} differing rows; {'PASS' if ok else 'FAIL'}")
+    cases = json.loads((RESULTS / "visibility_cases.json").read_text(encoding="utf-8"))
+    accepted = {int(row["testCase"]): normalize(row) for row in cases["accepted_rows"]}
+    # Explicit outcomes independent of the parsing implementation, including null and unsupported formats.
+    expected_cases = {"5+": ("5", True), "6+": ("6", True), "5": ("5", False),
+                      "10+": ("10", True), "5.5+": ("5.5", True), "5.0": ("5.0", False),
+                      "10.25+": ("10.25", True)}
+    case_checks = []
+    for index, value in enumerate(cases["inputs"]):
+        wanted = expected_cases.get(value)
+        row = accepted.get(index)
+        ok = row is None if wanted is None else row is not None and (
+            row["visibilityRaw"] == value and row["visibilityMinimumMiles"] == Decimal(wanted[0])
+            and row["visibilityIsLowerBound"] == wanted[1])
+        case_checks.append(dict(input=value, expected_accepted=wanted is not None,
+                                corese_accepted=row is not None, passed=ok))
+        if not ok:
+            failures.append(f"visibility_case_{index}")
+    if len(accepted) != len(cases["accepted_rows"]):
+        failures.append("visibility_test_duplicates")
+    summary["visibility_test_cases"] = case_checks
+    after = protected_hashes()
+    changed = [path for path in before.keys() | after.keys() if before.get(path) != after.get(path)]
+    summary["protected_files_checked"] = len(before)
+    summary["protected_files_changed"] = changed
+    if changed:
+        failures.append("protected_files_changed")
+    summary["passed"] = not failures
+    summary["failures"] = failures
+    (RESULTS / "verification.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if failures:
+        raise SystemExit("Verification failed: " + ", ".join(failures))
+    print(f"PASS: {len(before)} protected files unchanged; {len(case_checks)} visibility cases verified in Corese")
+
+
+if __name__ == "__main__":
+    main()

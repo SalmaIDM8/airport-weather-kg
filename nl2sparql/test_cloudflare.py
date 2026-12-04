@@ -122,14 +122,14 @@ class WorkerClientTests(unittest.TestCase):
                  patch.object(cli, "new_run", return_value=directory), patch.object(cli, "model_info"), \
                  patch.object(cli, "generate", return_value="SELECT * WHERE {}"), \
                  patch.object(cli, "corese", return_value={"jobs": [reference, candidate]}), \
-                 patch("sys.argv", ["nl2sparql", "evaluate", "--only", "q2"]), patch("sys.stdout", new_callable=io.StringIO):
+                 patch("sys.argv", ["nl2sparql", "evaluate", "--only", "q1"]), patch("sys.stdout", new_callable=io.StringIO):
                 cli.main()
             evaluation = json.loads((directory / "evaluation.json").read_text(encoding="utf-8"))
             self.assertEqual(evaluation[0]["outcome"], outcome)
         directory = new_run("mock_cli_generation_error")
         with patch.object(cli, "read_config", return_value=profile()), patch.object(cli, "new_run", return_value=directory), \
              patch.object(cli, "model_info"), patch.object(cli, "generate", side_effect=PrototypeError("Fixture failure", "generation_error")), \
-             patch.object(cli, "corese") as engine, patch("sys.argv", ["nl2sparql", "evaluate", "--only", "q2"]), patch("sys.stdout", new_callable=io.StringIO):
+             patch.object(cli, "corese") as engine, patch("sys.argv", ["nl2sparql", "evaluate", "--only", "q1"]), patch("sys.stdout", new_callable=io.StringIO):
             self.assertEqual(cli.main(), 1)
         engine.assert_not_called()
         self.assertEqual(json.loads((directory / "evaluation.json").read_text())[0]["outcome"], "generation_error")
@@ -139,14 +139,14 @@ class WorkerClientTests(unittest.TestCase):
         cell = {"value": "LFLL", "kind": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#string"}
         reference = {"status": "ok", "row_count": 1, "columns": ["arrivalIcao"], "rows": [{"arrivalIcao": cell}]}
         candidate = {"status": "ok", "row_count": 1, "columns": ["destCode"], "rows": [{"destCode": cell}]}
-        case = {"id": "q2", "question": "Fixture with reviewed destination role", "reference": "queries/q2.rq",
+        case = {"id": "q1", "question": "Fixture with reviewed destination role", "reference": "queries/q1.rq",
                 "column_mapping": {"arrivalIcao": "destCode"}}
         directory = new_run("mock_cli_reviewed_alignment")
         with patch.object(cli, "read_config", return_value=profile()), patch.object(cli, "new_run", return_value=directory), \
              patch.object(cli, "model_info"), patch.object(cli, "evaluation_cases", return_value=[case]), \
              patch.object(cli, "generate", return_value="SELECT * WHERE {}"), \
              patch.object(cli, "corese", return_value={"jobs": [reference, candidate]}), \
-             patch("sys.argv", ["nl2sparql", "evaluate", "--only", "q2"]), patch("sys.stdout", new_callable=io.StringIO):
+             patch("sys.argv", ["nl2sparql", "evaluate", "--only", "q1"]), patch("sys.stdout", new_callable=io.StringIO):
             self.assertEqual(cli.main(), 0)
         record = json.loads((directory / "evaluation.json").read_text(encoding="utf-8"))[0]
         self.assertEqual(record["outcome"], "success_after_alignment")
@@ -215,7 +215,7 @@ class TransportAndCoreseTests(unittest.TestCase):
         self.assertEqual(response["jobs"][1]["failure_stage"], "policy_error")
         self.assertEqual(response["jobs"][2]["status"], "ok")
         self.assertEqual(response["jobs"][2]["rows"][0]["count"]["value"], "4662")
-        self.assertEqual(response["triples"], 517909)
+        self.assertEqual(response["triples"], 519269)
 
 
 if __name__ == "__main__":

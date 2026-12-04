@@ -12,7 +12,7 @@ def evaluation_cases(path, only=None):
     cases = json.loads(path.read_text(encoding="utf-8"))
     selected = [case for case in cases if not only or case["id"] == only]
     if not selected:
-        raise PrototypeError(f"Aucun cas {only!r} dans {path.name}. Q1 complémentaire : --cases nl2sparql/cases.extra.json --only q1.")
+        raise PrototypeError(f"Aucun cas {only!r} dans {path.name}. Cas historique : --cases nl2sparql/cases.extra.json.")
     return selected
 
 
@@ -46,10 +46,10 @@ def main():
     check.add_argument("--execute", action="store_true")
     evaluation = sub.add_parser("evaluate")
     evaluation.add_argument("--cases", type=Path, default=MODULE / "cases.json",
-                            help="Q2/Q4/Q6 par défaut ; cases.extra.json pour Q1 complémentaire")
+                            help="Q1/Q2/Q3 par défaut ; cases.extra.json pour l’ancienne Q1")
     evaluation.add_argument("--paraphrases", action="store_true")
-    evaluation.add_argument("--only", choices=["q1", "q2", "q4", "q6"],
-                            help="Q1 nécessite --cases nl2sparql/cases.extra.json")
+    evaluation.add_argument("--only", choices=["q1", "q2", "q3"],
+                            help="Sélection parmi les trois questions officielles")
     sub.add_parser("doctor")
     args = parser.parse_args()
     directory = None

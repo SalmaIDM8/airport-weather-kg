@@ -13,7 +13,7 @@ COUNTRY_FILTER = None
 
 
 def preprocess_airports() -> pd.DataFrame:
-    df = pd.read_csv(RAW_DIR / "airports.csv", low_memory=False)
+    df = pd.read_csv(RAW_DIR / "airports.csv", low_memory=False, keep_default_na=False, na_values=[""])
 
     # We only keep the useful columns for the knowledge graph
     cols = [
@@ -41,13 +41,13 @@ def preprocess_airports() -> pd.DataFrame:
         df = df[df["iso_country"].isin(COUNTRY_FILTER)]
 
     df = df.drop_duplicates(subset=["icao_code"]).reset_index(drop=True)
-    df.to_csv(OUT_DIR / "airports.csv", index=False, encoding="utf-8")
+    df.to_csv(OUT_DIR / "airports.csv", index=False, encoding="utf-8", lineterminator="\n")
     print(f"Saved {len(df)} airports -> {OUT_DIR / 'airports.csv'}")
     return df
 
 
 def preprocess_routes(airports_df: pd.DataFrame) -> None:
-    df = pd.read_csv(RAW_DIR / "routes.csv", low_memory=False)
+    df = pd.read_csv(RAW_DIR / "routes.csv", low_memory=False, keep_default_na=False, na_values=[""])
 
     # Keep only useful route columns (airport coords/cities are already in airports.csv)
     cols = [
@@ -81,7 +81,7 @@ def preprocess_routes(airports_df: pd.DataFrame) -> None:
     # Add a simple route_id for clean RDF resource IRIs
     df.insert(0, "route_id", [f"R{i+1:06d}" for i in range(len(df))])
 
-    df.to_csv(OUT_DIR / "routes.csv", index=False, encoding="utf-8")
+    df.to_csv(OUT_DIR / "routes.csv", index=False, encoding="utf-8", lineterminator="\n")
     print(f"Saved {len(df)} routes -> {OUT_DIR / 'routes.csv'}")
 
 

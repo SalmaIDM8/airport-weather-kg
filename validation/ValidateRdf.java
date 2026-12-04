@@ -129,7 +129,7 @@ public class ValidateRdf {
         List<String> invalidLiterals = new ArrayList<>();
         List<String> wrongDatatypes = new ArrayList<>();
         Map<String, String> expectedDatatypes = new LinkedHashMap<>();
-        for (String p : List.of(GEO + "lat", GEO + "long", SCHEMA + "elevation", EX + "distanceKm"))
+        for (String p : List.of(GEO + "lat", GEO + "long", EX + "elevationFeet", EX + "distanceKm"))
             expectedDatatypes.put(p, XSD + "float");
         expectedDatatypes.put(EX + "stops", XSD + "integer");
         for (String p : List.of(EX + "temperatureCelsius", EX + "windSpeedKnots", EX + "windGustKnots"))
@@ -215,7 +215,7 @@ public class ValidateRdf {
                 SOSA + "Observation", Pattern.quote(EX) + "weather/[A-Z]{4}/[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}%3A[0-9]{2}%3A[0-9]{2}\\.[0-9]{3}Z");
         Map<String, List<String>> properties = Map.of(
                 SCHEMA + "Airport", List.of(SCHEMA + "icaoCode", SCHEMA + "iataCode", SCHEMA + "name", EX + "airportType",
-                        SCHEMA + "addressLocality", SCHEMA + "addressCountry", EX + "continent", GEO + "lat", GEO + "long", SCHEMA + "elevation"),
+                        SCHEMA + "addressLocality", SCHEMA + "addressCountry", EX + "continent", GEO + "lat", GEO + "long", EX + "elevationFeet"),
                 SCHEMA + "Flight", List.of(SCHEMA + "departureAirport", SCHEMA + "arrivalAirport", EX + "airlineIata", EX + "airlineName", EX + "stops", EX + "distanceKm"),
                 SOSA + "Observation", List.of(EX + "observedAtAirport", SOSA + "resultTime", EX + "temperatureCelsius",
                         EX + "windSpeedKnots", EX + "windGustKnots", EX + "flightCategory", EX + "visibilityStatuteMilesRaw", EX + "rawMetar"));

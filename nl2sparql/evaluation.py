@@ -118,7 +118,7 @@ def compare(case_id, reference, generated, explicit=None):
     try:
         actual = canonical_rows(generated, roles, mapping)
         wanted = canonical_rows(reference, roles, {c: c for c in roles})
-        keys = ["arrivalIcao"] if case_id == "q2" else ["departureIcao", "arrivalIcao"]
+        keys = ["arrivalIcao"] if case_id == "q1" else ["departureIcao", "arrivalIcao"]
         def keyed(rows):
             return {tuple(row[k] for k in keys): row for row in rows}
         a, b = keyed(actual), keyed(wanted)
@@ -126,7 +126,7 @@ def compare(case_id, reference, generated, explicit=None):
         missing, extra = b.keys() - a.keys(), a.keys() - b.keys()
         mismatches = [k for k in a.keys() & b.keys() if a[k] != b[k]]
         sorted_ok = True
-        if case_id == "q4":
+        if case_id == "q2":
             ranking = [(-r["score"], -r["distanceKm"]) for r in actual]
             sorted_ok = ranking == sorted(ranking)  # Order within equal score/distance ties is irrelevant.
         summary.update(business_duplicates=duplicates, missing_keys=len(missing), extra_keys=len(extra),

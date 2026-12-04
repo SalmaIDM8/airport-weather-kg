@@ -54,6 +54,6 @@
         rr:objectMap [ rml:reference "longitude_deg" ; rr:datatype xsd:float ]
     ] ;
     rr:predicateObjectMap [
-        rr:predicate schema:elevation ;
+        rr:predicate ex:elevationFeet ;
         rr:objectMap [ rml:reference "elevation_ft" ; rr:datatype xsd:float ]
     ] .

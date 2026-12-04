@@ -1,3 +1,24 @@
+# Lot 1 — 5 décembre 2026
+
+Les références actuelles sont Q1/Q2/Q3 (anciennes Q2/Q4/Q6).
+Les tests relisent les archives avec une correspondance locale explicite ; les
+archives ne sont pas modifiées. Le volume RDF attendu après correction est
+519 269 triplets. Les résultats du lot sont dans `queries/RESULTATS.md`.
+Résultats : 31 tests Python du prototype, 1 test de prétraitement et 12 tests JS
+réussis. Les transports LLM sont simulés ; Corese charge réellement le RDF corrigé.
+
+```powershell
+python -B -m unittest nl2sparql.test_prototype nl2sparql.test_cloudflare -v
+python -B -m unittest scripts.test_preprocess_airports -v  # Python avec pandas
+node --test nl2sparql/cloudflare/test_worker.mjs
+python -B queries/verify.py --results-dir queries/results/lot1-2026-12-05
+```
+
+Les sections suivantes sont les comptes rendus historiques, avec les anciens
+identifiants, volumes et prompts. Elles ne décrivent pas le contrat actif corrigé.
+
+---
+
 # État des vérifications du prototype
 
 Cette fiche technique distingue les tests du code d'une vraie traduction par le modèle. Elle n'est pas le rapport universitaire final.

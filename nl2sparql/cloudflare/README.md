@@ -1,12 +1,20 @@
+> **Action manuelle après le lot 1 :** déployer l'intégralité du fichier local
+> `worker.js` dans le Worker existant. Le schéma du prompt utilise désormais
+> `ex:elevationFeet` et indique que les codes `NA` sont conservés.
+> Le client vérifie strictement le nouveau prompt et refusera une réponse de
+> l'ancien Worker. Aucun déploiement ni appel distant n'a été effectué ici.
+> Les traces expérimentales conservent leurs prompts et identifiants d'origine.
+
 # Worker Cloudflare et client Python
 
-**État final : trois questions officielles, Q2/Q4/Q6.** Les quatre essais
-Cloudflare Q1/Q2/Q4/Q6 ont réellement eu lieu. Q2 et Q6 sont conformes après
-revue d'alias ; Q4 conserve son échec de déduplication (16 793 lignes pour
-9 362 paires) ; Q1 réussie reste complémentaire. Les réponses et verdicts
+**État final : trois questions officielles, Q1/Q2/Q3.** Les quatre essais
+Cloudflare historiques Q1/Q2/Q4/Q6 ont réellement eu lieu. Les nouvelles Q1 et Q3 sont conformes après
+revue d'alias ; Q2 conserve son échec de déduplication (16 793 lignes pour
+9 362 paires) ; ancienne Q1 réussie reste complémentaire. Les réponses et verdicts
 originaux sont conservés dans le [rapport d'évaluation](../EVALUATION.md).
-Le prompt, les paramètres et le Worker déployé restent inchangés pendant
-l'harmonisation. L'ancien profil Ollama n'est pas supprimé et reste le profil
+Les paramètres de génération restent inchangés. Le schéma du prompt et le Worker
+local sont corrigés ; le Worker distant attend le redéploiement manuel annoncé
+ci-dessus. L'ancien profil Ollama n'est pas supprimé et reste le profil
 sans --config ; le parcours principal documenté utilise explicitement Cloudflare.
 
 ## Réutilisation et fidélité au RDF
@@ -29,7 +37,7 @@ littéraux ; il n'existe pas de relation directe route → météo. Les unités,
 datatypes, dates, catégories absentes, déduplication et visibilité `n+` sont
 préservés dans le contexte métier. Le Worker ne contient **aucune requête de
 référence ni réponse SPARQL prédéfinie**. Il contient cependant des instructions
-algorithmiques proches de Q4 et Q6 : les [réserves méthodologiques](../EVALUATION.md)
+algorithmiques proches de Q2 et Q3 : les [réserves méthodologiques](../EVALUATION.md)
 doivent accompagner l'analyse. L'exemple syntaxique liste seulement des noms d'aéroports.
 
 ## Fichier à coller et paramètres fixes
@@ -131,8 +139,8 @@ Depuis la racine du dépôt, remplacer le domaine d'exemple par l'URL publiée :
 ```powershell
 $env:NL2SPARQL_WORKER_URL = 'https://VOTRE-WORKER.VOTRE-SOUS-DOMAINE.workers.dev/generate'
 python -B -m nl2sparql --config nl2sparql/config.cloudflare.json doctor
-python -B -m nl2sparql --config nl2sparql/config.cloudflare.json evaluate --only q2
-# Pour le lot officiel Q2/Q4/Q6 (trois nouveaux appels réels) :
+python -B -m nl2sparql --config nl2sparql/config.cloudflare.json evaluate --only q1
+# Pour le lot officiel Q1/Q2/Q3 (trois nouveaux appels réels) :
 # python -B -m nl2sparql --config nl2sparql/config.cloudflare.json evaluate
 ```
 
@@ -143,8 +151,8 @@ sont obligatoires, sans identifiant/query/fragment ; l'API Cloudflare directe
 et les redirections HTTP sont refusées. Aucun accès Ollama ni seuil mémoire
 de modèle local n'est utilisé par ce profil. Corese conserve ses besoins RAM.
 
-`cases.json` ne contient que Q2/Q4/Q6. Q1 exige explicitement
-`--cases nl2sparql/cases.extra.json --only q1` et reste complémentaire.
+`cases.json` ne contient que Q1/Q2/Q3. ancienne Q1 exige explicitement
+`--cases nl2sparql/cases.extra.json` et reste complémentaire (`historical_q1`).
 Toute nouvelle exécution consomme le quota ; aucun appel n'est effectué pendant
 l'harmonisation. Comparer les cellules, valeurs absentes et doublons, pas
 seulement les effectifs (236 / 9 362 / 8 703 pour les références officielles).
@@ -155,7 +163,7 @@ le Worker par Browser Integrity Check sur workers.dev ; Cloudflare recommande
 un [User-Agent applicatif descriptif](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
 Les nouvelles traces `request.json` conservent cet en-tête.
 
-Les artefacts `nl2sparql/runs/.../q2_question/` comprennent question,
+Les artefacts `nl2sparql/runs/.../q1_question/` comprennent question,
 `request.json` (seulement la question envoyée au Worker), `worker_response.json`
 (octets reçus avant parsing), `prompt.json` (messages/paramètres réellement
 déclarés par le Worker), `llm_response.json`, `generation.json`, puis
@@ -191,10 +199,10 @@ croisé utilise le JSON réellement émis par le Worker sous Node, avec `env.AI.
 du prompt/modèle et refus des fausses réponses complètes. Le comparateur/CLI
 est testé sur tous les types d'issue avec des données synthétiques.
 
-Corese a réellement chargé **517 909 triplets** et exécuté un simple comptage
+Lors de cette préparation historique, Corese a chargé **517 909 triplets** et exécuté un simple comptage
 de **4 662 aéroports** ; une syntaxe invalide et un `SERVICE` interdit ont été
 rejetés avec deux catégories d'erreur distinctes. Aucun garde de sécurité n'a
-été assoupli. La suite actuelle exécute seulement Q2/Q4/Q6 comme références officielles.
+été assoupli. La suite actuelle exécute seulement Q1/Q2/Q3 comme références officielles.
 Les [résultats de l'harmonisation](../TESTS.md) distinguent ces vérifications
 des générations réelles. Ces tests ne prouvent aucune qualité de traduction de GPT-OSS.
 

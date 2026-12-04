@@ -1,25 +1,38 @@
-# Q2: change the single VALUES parameter to select another departure airport.
-# All destinations are retained, including those without a weather observation.
+# Q2 ranks directed airport pairs, not airlines.
+# The score counts KNOWN IFR/LIFR categories. An unbound category stays unbound
+# in the output; a zero contribution does not mean favourable weather.
+# Distances are consistent per pair in the current snapshot (checked by verify.py).
 PREFIX schema: <https://schema.org/>
 PREFIX sosa: <http://www.w3.org/ns/sosa/>
 PREFIX ex: <http://example.org/aviation/>
 
-SELECT DISTINCT ?arrivalIcao ?arrivalName ?arrivalCategory
-                ?temperatureCelsius ?windSpeedKnots ?observationTime
+SELECT DISTINCT ?departureIcao ?departureName ?arrivalIcao ?arrivalName
+                ?departureCategory ?arrivalCategory ?score ?distanceKm
 WHERE {
-  VALUES ?departureIcao { "LFPG" }
-  ?departure a schema:Airport ; schema:icaoCode ?departureIcao .
-  ?route a schema:Flight ;
-         schema:departureAirport ?departure ;
-         schema:arrivalAirport ?arrival ;
-         ex:stops 0 .
+  {
+    SELECT DISTINCT ?departure ?arrival ?distanceKm
+    WHERE {
+      ?route a schema:Flight ;
+             schema:departureAirport ?departure ;
+             schema:arrivalAirport ?arrival ;
+             ex:distanceKm ?distanceKm .
+    }
+  }
+  ?departure a schema:Airport ; schema:icaoCode ?departureIcao ; schema:name ?departureName .
   ?arrival a schema:Airport ; schema:icaoCode ?arrivalIcao ; schema:name ?arrivalName .
   OPTIONAL {
-    ?observation a sosa:Observation ; ex:observedAtAirport ?arrival .
-    OPTIONAL { ?observation ex:flightCategory ?arrivalCategory . }
-    OPTIONAL { ?observation ex:temperatureCelsius ?temperatureCelsius . }
-    OPTIONAL { ?observation ex:windSpeedKnots ?windSpeedKnots . }
-    OPTIONAL { ?observation sosa:resultTime ?observationTime . }
+    ?departureObservation a sosa:Observation ;
+                          ex:observedAtAirport ?departure ;
+                          ex:flightCategory ?departureCategory .
   }
+  OPTIONAL {
+    ?arrivalObservation a sosa:Observation ;
+                        ex:observedAtAirport ?arrival ;
+                        ex:flightCategory ?arrivalCategory .
+  }
+  BIND (IF(COALESCE(?departureCategory IN ("IFR", "LIFR"), false), 1, 0) AS ?departureAffected)
+  BIND (IF(COALESCE(?arrivalCategory IN ("IFR", "LIFR"), false), 1, 0) AS ?arrivalAffected)
+  BIND (?departureAffected + ?arrivalAffected AS ?score)
+  FILTER (?score > 0)
 }
-ORDER BY ?arrivalIcao ?observationTime
+ORDER BY DESC(?score) DESC(?distanceKm) ?departureIcao ?arrivalIcao

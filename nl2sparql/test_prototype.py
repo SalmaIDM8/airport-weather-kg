@@ -76,32 +76,32 @@ def result(rows):
 
 
 class EvaluationTests(unittest.TestCase):
-    def test_official_cases_and_explicit_q1_archive(self):
+    def test_official_cases_and_explicit_history(self):
         path = ROOT / "nl2sparql/cases.json"
-        self.assertEqual([c["id"] for c in evaluation_cases(path)], ["q2", "q4", "q6"])
-        self.assertEqual([c["id"] for c in evaluation_cases(ROOT / "nl2sparql/cases.extra.json")], ["q1"])
+        self.assertEqual([c["id"] for c in evaluation_cases(path)], ["q1", "q2", "q3"])
+        self.assertEqual([c["id"] for c in evaluation_cases(ROOT / "nl2sparql/cases.extra.json")], ["historical_q1"])
         with self.assertRaisesRegex(PrototypeError, "cases.extra.json"):
-            evaluation_cases(path, "q1")
+            evaluation_cases(path, "historical_q1")
 
     def test_equal_counts_are_insufficient(self):
         ref = result([dict(arrivalIcao="LFLL", arrivalName="Lyon", windSpeedKnots="3")])
         candidate = result([dict(arrivalIcao="LFBO", arrivalName="Toulouse", windSpeedKnots="3")])
-        self.assertEqual(compare("q2", ref, candidate)["status"], "semantic_mismatch")
+        self.assertEqual(compare("q1", ref, candidate)["status"], "semantic_mismatch")
 
     def test_aliases_and_resource_iris(self):
         ref = result([dict(arrivalIcao="LFLL", arrivalName="Lyon", windSpeedKnots="3.0")])
         candidate = result([dict(destination="http://example.org/aviation/airport/LFLL", destinationName="Lyon", wind="3")])
-        self.assertEqual(compare("q2", ref, candidate)["status"], "manual_review")
-        reviewed = compare("q2", ref, candidate, {"arrivalIcao": "destination", "arrivalName": "destinationName", "windSpeedKnots": "wind"})
+        self.assertEqual(compare("q1", ref, candidate)["status"], "manual_review")
+        reviewed = compare("q1", ref, candidate, {"arrivalIcao": "destination", "arrivalName": "destinationName", "windSpeedKnots": "wind"})
         self.assertEqual(reviewed["status"], "equivalent_on_snapshot")
         self.assertEqual(reviewed["comparison_basis"], "reviewed_column_mapping")
 
     def test_ambiguous_or_shared_columns_need_review(self):
         ref = result([dict(arrivalIcao="LFLL", arrivalName="Lyon")])
         candidate = result([dict(arrivalIcao="LFLL", destination="LFBO", arrivalName="Lyon")])
-        self.assertEqual(compare("q2", ref, candidate)["status"], "manual_review")
-        self.assertEqual(compare("q2", ref, candidate, {"arrivalIcao": "arrivalIcao"})["status"], "equivalent_on_snapshot")
-        shared = compare("q2", ref, candidate, {"arrivalIcao": "arrivalIcao", "arrivalName": "arrivalIcao"})
+        self.assertEqual(compare("q1", ref, candidate)["status"], "manual_review")
+        self.assertEqual(compare("q1", ref, candidate, {"arrivalIcao": "arrivalIcao"})["status"], "equivalent_on_snapshot")
+        shared = compare("q1", ref, candidate, {"arrivalIcao": "arrivalIcao", "arrivalName": "arrivalIcao"})
         self.assertTrue(shared["shared_output_columns"])
         self.assertEqual(shared["status"], "manual_review")
 
@@ -109,12 +109,13 @@ class EvaluationTests(unittest.TestCase):
         experiments = ROOT / "nl2sparql/experiments"
         cases = [("q2", "q2-cloudflare-user-agent-2026-12-04"),
                  ("q4", "q4-cloudflare-2026-12-04"), ("q6", "q6-cloudflare-2026-12-04")]
+        current_ids = {"q2": "q1", "q4": "q2", "q6": "q3"}
         for name, folder in cases:
             with self.subTest(case=name):
                 path = experiments / folder
                 jobs = json.loads((path / (name + "_question/corese_result.json")).read_text(encoding="utf-8"))["jobs"]
                 if name == "q4":
-                    compared = compare(name, *jobs)
+                    compared = compare(current_ids[name], *jobs)
                     self.assertEqual(compared["status"], "semantic_mismatch")
                     self.assertEqual(compared["generated_rows"], 16793)
                     self.assertEqual(compared["business_duplicates"], 7431)
@@ -123,35 +124,42 @@ class EvaluationTests(unittest.TestCase):
                     # The reviewed maps are evidence from the original inspections, not new guesses.
                     mapping = review["comparison"]["column_mapping"]
                     self.assertIsNotNone(mapping)
-                    compared = compare(name, *jobs, mapping)
+                    compared = compare(current_ids[name], *jobs, mapping)
                     self.assertEqual(compared["status"], "equivalent_on_snapshot")
                     self.assertEqual(compared["comparison_basis"], "reviewed_column_mapping")
 
     def test_duplicates(self):
         ref = result([dict(arrivalIcao="LFLL", arrivalName="Lyon")])
         candidate = result(ref["rows"] * 2)
-        self.assertEqual(compare("q2", ref, candidate)["business_duplicates"], 1)
+        self.assertEqual(compare("q1", ref, candidate)["business_duplicates"], 1)
 
     def test_visibility_bound_not_exact(self):
         ref = result([dict(departureIcao="LFPG", arrivalIcao="LFLL", visibilityRaw="6+")])
         wrong = result([dict(departureIcao="LFPG", arrivalIcao="LFLL", visibilityRaw="6")])
-        self.assertEqual(compare("q6", ref, wrong)["status"], "semantic_mismatch")
+        self.assertEqual(compare("q3", ref, wrong)["status"], "semantic_mismatch")
 
     def test_ranking_and_ties(self):
         rows = [dict(departureIcao="LFPG", arrivalIcao="LFLL", score="2", distanceKm="400"),
                 dict(departureIcao="LFPG", arrivalIcao="LFBO", score="1", distanceKm="600")]
         ref = result(rows)
-        self.assertEqual(compare("q4", ref, result(rows[::-1]))["status"], "semantic_mismatch")
+        self.assertEqual(compare("q2", ref, result(rows[::-1]))["status"], "semantic_mismatch")
+
+    def test_ranked_links_keep_both_departures_for_one_arrival(self):
+        rows = [dict(departureIcao="LFPG", arrivalIcao="LFLL", score="2", distanceKm="400"),
+                dict(departureIcao="LFBO", arrivalIcao="LFLL", score="1", distanceKm="300")]
+        ref = result(rows)
+        self.assertEqual(compare("q2", ref, result(rows))["status"], "equivalent_on_snapshot")
+        self.assertEqual(compare("q2", ref, result(rows + rows[:1]))["status"], "semantic_mismatch")
 
     def test_missing_optional_weather_is_preserved(self):
         ref = result([dict(arrivalIcao="DBBB", arrivalCategory=None)])
         wrong = result([dict(arrivalIcao="DBBB", arrivalCategory="VFR")])
-        self.assertEqual(compare("q2", ref, wrong)["status"], "semantic_mismatch")
+        self.assertEqual(compare("q1", ref, wrong)["status"], "semantic_mismatch")
 
 
 class CoreseTests(unittest.TestCase):
     def test_ast_policy(self):
-        allowed = {name: (ROOT / "queries" / (name + ".rq")).read_text(encoding="utf-8") for name in ("q2", "q4", "q6")}
+        allowed = {name: (ROOT / "queries" / (name + ".rq")).read_text(encoding="utf-8") for name in ("q1", "q2", "q3")}
         allowed["literal_keywords"] = 'SELECT ("INSERT DELETE LOAD CLEAR DROP CREATE SERVICE" AS ?text) WHERE {}'
         denied = {
             "insert": "INSERT DATA { <urn:a> <urn:b> <urn:c> }",
@@ -180,9 +188,9 @@ class CoreseTests(unittest.TestCase):
 
     def test_existing_references_and_row_cap(self):
         jobs = [{"name": name, "query": (ROOT / "queries" / (name + ".rq")).read_text(encoding="utf-8")}
-                for name in ("q2", "q4", "q6")]
+                for name in ("q1", "q2", "q3")]
         response = corese(read_config(), jobs, new_run("reference_bridge"))
-        self.assertEqual(response["triples"], 517909)
+        self.assertEqual(response["triples"], 519269)
         for job, expected in zip(response["jobs"], (236, 9362, 8703)):
             with self.subTest(job=job["name"]):
                 self.assertEqual(job["status"], "ok", job.get("error"))

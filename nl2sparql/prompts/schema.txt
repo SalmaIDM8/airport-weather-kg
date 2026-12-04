@@ -9,7 +9,7 @@ schema:Airport, IRI http://example.org/aviation/airport/{uppercase four-letter I
  schema:icaoCode string; schema:iataCode string; schema:name string;
  schema:addressLocality string; schema:addressCountry string (ISO country code);
  ex:airportType string (large_airport/medium_airport); ex:continent string;
- geo:lat float (degrees); geo:long float (degrees); schema:elevation float (feet).
+ geo:lat float (degrees); geo:long float (degrees); ex:elevationFeet float (feet).
 
 schema:Flight is a RECORDED ROUTE, not a dated individual flight:
  IRI http://example.org/aviation/route/{route_id};
@@ -54,4 +54,4 @@ Optional fields may be absent, including category, temperature, wind or visibili
 Observed weather dates are 2026-11-30, approximately 05:20Z to 06:30Z. These are not
 current observations or forecasts. No flight departure/arrival times are available.
 Collection time exists only in the source JSON, not in this RDF.
-Country/continent data have missing values, including lost NA codes. Nothing is inferred.
+Country and continent codes preserve NA as a real ISO/geographic code. Empty fields remain absent.

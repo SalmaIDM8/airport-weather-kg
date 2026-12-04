@@ -22,7 +22,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
-/** Executes the three official reference SELECTs; Q1 is an explicit optional archive. */
+/** Executes the three official reference SELECTs; the old Q1 is an explicit optional archive. */
 public class RunQueries {
     static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
     static String hash(Path path) throws Exception {
@@ -42,8 +42,8 @@ public class RunQueries {
     }
     public static void main(String[] args) throws Exception {
         Path root = Path.of(args[0]).toAbsolutePath().normalize();
-        List<String> names = List.of(args).contains("--include-q1")
-                ? List.of("q1", "q2", "q4", "q6") : List.of("q2", "q4", "q6");
+        List<String> names = List.of(args).contains("--include-historical-q1")
+                ? List.of("q1", "q2", "q3", "historical_q1") : List.of("q1", "q2", "q3");
         Path results = args.length > 1 && !args[1].startsWith("--")
                 ? Path.of(args[1]) : root.resolve("queries/results");
         Files.createDirectories(results);
@@ -67,7 +67,7 @@ public class RunQueries {
         run.put("load_ms", (System.nanoTime() - start) / 1_000_000);
         run.put("input_sha256", hashes);
         run.put("triples", graph.size());
-        if (graph.size() != 517909) throw new IllegalStateException("Unexpected graph size: " + graph.size());
+        if (graph.size() != 519269) throw new IllegalStateException("Unexpected graph size: " + graph.size());
         QueryProcess engine = QueryProcess.create(graph);
         run.put("resource_counts", rows(engine.query("SELECT ?type (COUNT(DISTINCT ?s) AS ?count) WHERE { ?s a ?type } GROUP BY ?type")));
         Mappings conflicts = engine.query("PREFIX schema: <https://schema.org/> PREFIX ex: <http://example.org/aviation/> "
@@ -79,7 +79,7 @@ public class RunQueries {
         if (conflicts.size() > 0) throw new IllegalStateException("Conflicting distances: inspect results/run.json before choosing a business rule");
         System.out.println("CORESE " + graph.size() + " triples, load " + run.get("load_ms") + " ms, no distance conflicts");
         for (String name : names) {
-            Path path = root.resolve("queries").resolve(name + ".rq");
+            Path path = root.resolve("queries").resolve(name.equals("historical_q1") ? "history/q1.rq" : name + ".rq");
             String text = Files.readString(path);
             start = System.nanoTime();
             Query compiled = engine.compile(text);
@@ -87,7 +87,7 @@ public class RunQueries {
             Mappings mappings = engine.query(compiled);
             long elapsed = (System.nanoTime() - start) / 1_000_000;
             Map<String, Object> result = new LinkedHashMap<>();
-            result.put("query_file", "queries/" + name + ".rq");
+            result.put("query_file", "queries/" + (name.equals("historical_q1") ? "history/q1.rq" : name + ".rq"));
             result.put("query_sha256", hash(path));
             result.put("query_ms", elapsed);
             result.put("row_count", mappings.size());
@@ -105,11 +105,11 @@ public class RunQueries {
             JSON.writeValue(results.resolve(name + ".json").toFile(), result);
             System.out.println(name.toUpperCase() + " " + mappings.size() + " rows, query " + elapsed + " ms");
         }
-        // Test the actual Q6 visibility block with query-local VALUES, not RDF inserts.
-        String q6 = Files.readString(root.resolve("queries/q6.rq"));
+        // Test the actual Q3 visibility block with query-local VALUES, not RDF inserts.
+        String q3 = Files.readString(root.resolve("queries/q3.rq"));
         String begin = "# BEGIN VISIBILITY RULE";
         String end = "# END VISIBILITY RULE";
-        String rule = q6.substring(q6.indexOf('\n', q6.indexOf(begin)) + 1, q6.indexOf(end));
+        String rule = q3.substring(q3.indexOf('\n', q3.indexOf(begin)) + 1, q3.indexOf(end));
         String[] cases = {"4+", "5+", "6+", "4.5", "5", "10+", null, "abc", "5-", "5++",
                 "-5", "+5", " 5", "5 ", "5.5+", "4.99+", "0+", "0", "5e0", "NaN", "null", "", "5.0", "10.25+", "4", "5/1"};
         StringBuilder values = new StringBuilder("VALUES (?testCase ?visibilityRaw) {\n");

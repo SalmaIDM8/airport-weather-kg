@@ -111,7 +111,7 @@ def generate_cloudflare(config, question, directory):
         prompt_hash = hashlib.sha256(system.encode("utf-8")).hexdigest()
         if (response.get("contract_version") != 1 or generation.get("model") != MODEL
                 or generation.get("messages") != messages or generation.get("prompt_sha256") != prompt_hash):
-            raise PrototypeError("Contrat, modèle ou prompt Worker différent du profil local ; synchroniser le Worker, aucune requête exécutée.", "generation_error")
+            raise PrototypeError("Contrat, modèle ou prompt Worker différent du profil local ; redéployer manuellement cloudflare/worker.js après mise à jour du schéma. Aucune requête exécutée.", "generation_error")
         # Do not trust a successful envelope to override an incomplete raw response.
         raw_model = response.get("raw_response")
         content = final_content(raw_model)

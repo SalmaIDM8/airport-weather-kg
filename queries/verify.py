@@ -1,7 +1,7 @@
 """Run Corese and compare ALL returned cells with an independent CSV/JSON calculation.
 
 Usage: python -B queries/verify.py [--corese-home PATH]
-Defaults to Q2/Q4/Q6. Add --include-q1 only for the complementary archived Q1.
+Defaults to q1/q2/q3. Add --include-historical-q1 only for the complementary archived historical_q1.
 Only Python's standard library and the existing Corese/Java installation are used.
 Exports default to queries/results/; --results-dir can preserve existing exports.
 Existing validation files are not run or changed.
@@ -30,7 +30,7 @@ def protected_hashes():
     paths = [p for d in ("data", "mappings", "output", "scripts", "validation")
              for p in (ROOT / d).rglob("*") if p.is_file()]
     paths += [ROOT / name for name in ("README.md", "requirements.txt", ".gitignore")]
-    paths += [ROOT / "queries" / name for name in ("q1.rq", "q2.rq", "q4.rq")]
+    paths += [ROOT / "queries" / name for name in ("q1.rq", "q2.rq", "q3.rq", "history/q1.rq")]
     return {p.relative_to(ROOT).as_posix(): sha(p) for p in paths}
 
 
@@ -54,7 +54,7 @@ def normalize(row):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corese-home", type=Path, default=Path("C:/Program Files/Corese GUI"))
-    parser.add_argument("--include-q1", action="store_true", help="Inclure Q1 complémentaire ; Q2/Q4/Q6 seules par défaut")
+    parser.add_argument("--include-historical-q1", action="store_true", help="Inclure historical_q1 complémentaire ; q1/q2/q3 seules par défaut")
     parser.add_argument("--results-dir", type=Path, default=RESULTS, help="Dossier d'exports ; choisir un nouveau dossier pour conserver les anciens résultats")
     args = parser.parse_args()
     results = args.results_dir.resolve()
@@ -85,10 +85,10 @@ def main():
     classpath = os.pathsep.join(str(p) for p in sorted(app.glob("*.jar")) if not p.name.startswith("corese-gui-"))
     subprocess.run([str(java), "-Xmx2g", "-Dfile.encoding=UTF-8", "-Djava.awt.headless=true",
                     "--class-path", classpath, str(ROOT / "queries/RunQueries.java"), str(ROOT), str(results),
-                    *(["--include-q1"] if args.include_q1 else [])],
+                    *(["--include-historical-q1"] if args.include_historical_q1 else [])],
                    cwd=ROOT, check=True)
 
-    expected = {name: {} for name in (("q1", "q2", "q4", "q6") if args.include_q1 else ("q2", "q4", "q6"))}
+    expected = {name: {} for name in (("historical_q1", "q1", "q2", "q3") if args.include_historical_q1 else ("q1", "q2", "q3"))}
     adverse = {"IFR", "LIFR"}
 
     def endpoints(pair):
@@ -100,17 +100,17 @@ def main():
         departure, arrival = pair
         dw, aw = weather.get(departure, {}), weather.get(arrival, {})
         dc, ac = dw.get("flight_category"), aw.get("flight_category")
-        if "q1" in expected and dc is not None and ac is not None and dc != ac:
-            expected["q1"][pair] = dict(endpoints(pair), departureCategory=dc, arrivalCategory=ac,
+        if "historical_q1" in expected and dc is not None and ac is not None and dc != ac:
+            expected["historical_q1"][pair] = dict(endpoints(pair), departureCategory=dc, arrivalCategory=ac,
                                         departureTime=dw["observation_time"], arrivalTime=aw["observation_time"])
         score = int(dc in adverse) + int(ac in adverse)
         if score:
-            expected["q4"][pair] = dict(endpoints(pair), departureCategory=dc, arrivalCategory=ac,
+            expected["q2"][pair] = dict(endpoints(pair), departureCategory=dc, arrivalCategory=ac,
                                         score=score, distanceKm=km)
         if pair not in nonstop:
             continue
         if departure == "LFPG":
-            expected["q2"][(arrival,)] = dict(arrivalIcao=arrival, arrivalName=airports[arrival]["name"],
+            expected["q1"][(arrival,)] = dict(arrivalIcao=arrival, arrivalName=airports[arrival]["name"],
                 arrivalCategory=ac, temperatureCelsius=aw.get("temp_c"), windSpeedKnots=aw.get("wind_speed_kt"),
                 observationTime=aw.get("observation_time"))
         wind, visibility = aw.get("wind_speed_kt"), aw.get("visibility_statute_mi")
@@ -118,28 +118,28 @@ def main():
             continue
         interpreted = visibility_value(visibility)
         if interpreted is not None and interpreted[0] >= 5:
-            expected["q6"][pair] = dict(endpoints(pair), distanceKm=km, windSpeedKnots=wind,
+            expected["q3"][pair] = dict(endpoints(pair), distanceKm=km, windSpeedKnots=wind,
                 visibilityRaw=visibility, visibilityMinimumMiles=interpreted[0],
                 visibilityIsLowerBound=interpreted[1], observationTime=aw["observation_time"])
 
     failures = []
     summary = {"distance_conflicts_sources": conflicts, "source_directed_pairs": len(distance),
-               "official_questions": ["q2", "q4", "q6"], "included_questions": list(expected),
+               "official_questions": ["q1", "q2", "q3"], "included_questions": list(expected),
                "verification": "All Corese rows and cells compared with independent prepared CSV / JSON calculations",
-               "q6_visibility_semantics": "Ordinary values are exact; n+ is a lower bound, admitted only when n >= 5",
+               "q3_visibility_semantics": "Ordinary values are exact; n+ is a lower bound, admitted only when n >= 5",
                "queries": {}}
-    audits = {"q1": 14563, "q2": 236, "q6": 8703}
+    audits = {"historical_q1": 14563, "q1": 236, "q2": 9362, "q3": 8703}
     for name in expected:
         result = json.loads((results / f"{name}.json").read_text(encoding="utf-8"))
         rows = result["rows"]
-        keyfields = ("arrivalIcao",) if name == "q2" else ("departureIcao", "arrivalIcao")
+        keyfields = ("arrivalIcao",) if name == "q1" else ("departureIcao", "arrivalIcao")
         actual = {tuple(row[key] for key in keyfields): normalize(row) for row in rows}
         reference = {key: normalize(row) for key, row in expected[name].items()}
         duplicate_count = len(rows) - len(actual)
         missing, extra = reference.keys() - actual.keys(), actual.keys() - reference.keys()
         mismatches = [key for key in reference.keys() & actual.keys() if reference[key] != actual[key]]
         column_mismatch = set(result["columns"]) != set(next(iter(reference.values())))
-        sortkey = (lambda row: (-Decimal(row["score"]), -Decimal(row["distanceKm"]), row["departureIcao"], row["arrivalIcao"])) if name == "q4" else (lambda row: tuple(row[key] for key in keyfields))
+        sortkey = (lambda row: (-Decimal(row["score"]), -Decimal(row["distanceKm"]), row["departureIcao"], row["arrivalIcao"])) if name == "q2" else (lambda row: tuple(row[key] for key in keyfields))
         sorted_ok = [sortkey(row) for row in rows] == sorted(sortkey(row) for row in rows)
         ok = not (duplicate_count or missing or extra or mismatches or column_mismatch) and sorted_ok
         if name in audits:
@@ -153,13 +153,13 @@ def main():
                        query_ms=result["query_ms"], columns=result["columns"],
                        missing_cells={col: sum(row[col] is None for row in rows) for col in result["columns"]},
                        examples=rows[:3])
-        if name == "q4":
+        if name == "q2":
             details["scores"] = dict(collections.Counter(row["score"] for row in rows))
             details["example_with_unknown_category"] = next((row for row in rows if row["departureCategory"] is None or row["arrivalCategory"] is None), None)
-        if name == "q2":
+        if name == "q1":
             details["destinations_with_observation"] = sum(row["observationTime"] is not None for row in rows)
             details["example_without_observation"] = next((row for row in rows if row["observationTime"] is None), None)
-        if name == "q6":
+        if name == "q3":
             details["visibility_raw_counts"] = dict(collections.Counter(row["visibilityRaw"] for row in rows))
             details["visibility_kind_counts"] = dict(collections.Counter(
                 "lower_bound" if normalize(row)["visibilityIsLowerBound"] else "exact" for row in rows))
@@ -167,7 +167,7 @@ def main():
                        or visibility_value(row["visibilityRaw"])[0] < 5]
             details["invalid_or_below_threshold_visibility"] = len(invalid)
             if invalid:
-                failures.append("q6_invalid_visibility")
+                failures.append("q3_invalid_visibility")
         summary["queries"][name] = details
         print(f"VERIFY {name.upper()}: {len(rows)} rows; {duplicate_count} duplicates; {len(mismatches)} differing rows; {'PASS' if ok else 'FAIL'}")
     cases = json.loads((results / "visibility_cases.json").read_text(encoding="utf-8"))

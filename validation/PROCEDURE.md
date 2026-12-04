@@ -1,3 +1,25 @@
+# Validation après le lot 1 — 5 décembre 2026
+
+Le validateur utilise désormais `ex:elevationFeet` (float, pieds) à la place de
+`schema:elevation`. Les codes pays `NA` (14) et continent `NA` (1 346) sont restaurés.
+Le graphe corrigé réellement chargé et validé contient 519 269 triplets : 50 905 aéroports,
+446 351 routes et 22 013 météo ; les effectifs de ressources restent 4 662,
+63 850 et 2 746. Les noms « aéroports/routes/météo » désignent ici les fichiers RDF.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\validation\run-corese.ps1
+```
+
+Le passage du lot 1 est réussi (`passed: true`), sans anomalie des contrôles exécutés.
+Cette commande remplace le rapport local `validation/report.json`. Les références
+métier sont maintenant Q1/Q2/Q3 et se vérifient avec `queries/verify.py`.
+L'exécution RMLMapper utilise les CSV/JSON figés ; aucune nouvelle collecte n'est requise.
+
+Le document ci-dessous conserve l'audit du 2 décembre : ses volumes et constats
+`NA` décrivent le RDF antérieur, et non le résultat corrigé du lot 1.
+
+---
+
 # Validation RDF et interrogation locale avec Corese
 
 Audit du 2 décembre 2026. Cette étape porte uniquement sur l'infrastructure RDF.

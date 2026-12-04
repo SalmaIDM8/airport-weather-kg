@@ -277,12 +277,13 @@ public class ValidateRdf {
             report.put("additional_select", extra);
             System.out.println("SELECT " + queryFile + ": " + extra.get("results"));
         }
-        for (Map.Entry<Path, String> entry : fingerprints.entrySet())
-            check(entry.getValue().equals(sha256(entry.getKey())), "Input changed during validation: " + entry.getKey());
-        report.put("input_hashes_unchanged", fingerprints.entrySet().stream().allMatch(entry -> {
-            try { return entry.getValue().equals(sha256(entry.getKey())); }
-            catch (Exception ex) { return false; }
-        }));
+        boolean inputsUnchanged = true;
+        for (Map.Entry<Path, String> entry : fingerprints.entrySet()) {
+            boolean unchanged = entry.getValue().equals(sha256(entry.getKey()));
+            check(unchanged, "Input changed during validation: " + entry.getKey());
+            inputsUnchanged &= unchanged;
+        }
+        report.put("input_hashes_unchanged", inputsUnchanged);
     }
 
     public static void main(String[] args) throws Exception {

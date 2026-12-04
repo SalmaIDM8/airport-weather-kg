@@ -1,11 +1,15 @@
 param(
-    [string]$CoreseHome = 'C:\Program Files\Corese GUI',
+    [string]$CoreseHome = '',
     [string]$JavaExecutable = '',
     [string]$QueryFile = ''
 )
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
+if (-not $CoreseHome) {
+    $CoreseHome = if ($env:CORESE_HOME) { $env:CORESE_HOME } else { Join-Path $env:ProgramFiles 'Corese GUI' }
+}
+if (-not $JavaExecutable) { $JavaExecutable = $env:JAVA_EXECUTABLE }
 $coreseApp = Join-Path $CoreseHome 'app'
 if (-not (Test-Path -LiteralPath (Join-Path $coreseApp 'corese-core-4.6.5.jar'))) {
     throw "Corese 4.6.5 introuvable dans $coreseApp. Aucun telechargement automatique."

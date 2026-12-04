@@ -79,11 +79,11 @@ coverage/
 Thumbs.db
 Desktop.ini
 
-# Scoped rules already live in nl2sparql/.gitignore (runs/, dist/) and
-# queries/.gitignore (results/); do not duplicate them or ignore experiments/.
-# Keep selected experiment queries, raw responses, comparisons and metadata.
-# Full selected Corese results support regression tests (Q2/Q4/Q6) and the
-# archived Q1 audit. Small historical failures document the method/provider
-# limits; unlike temporary runs, these selected records are deliverable evidence.
-# Keep data/, mappings/, output/*.ttl, references, prompts, tests, docs and
-# Cloudflare source/configuration visible; do not blanket-ignore JSON or output/.
+# Development notes, kept locally (tracked copies must be removed from the index manually)
+/nl2sparql/COMMIT_FILES.txt
+/nl2sparql/FINALISATION.md
+/nl2sparql/HISTORIQUE.md
+/nl2sparql/cloudflare/LOCAL_CHECKS.json
+
+# runs/, dist/ and query exports are excluded by the directory-specific rules.
+# Keep data, mappings, RDF, tests and selected experiments versioned.

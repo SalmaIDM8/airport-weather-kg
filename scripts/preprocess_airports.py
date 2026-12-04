@@ -1,10 +1,9 @@
 from pathlib import Path
 import pandas as pd
 
-# --- Configuration ---
-RAW_DIR = Path("data/raw_airports_data")
-OUT_DIR = Path("data/airports")
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+RAW_DIR = PROJECT_ROOT / "data/raw_airports_data"
+OUT_DIR = PROJECT_ROOT / "data/airports"
 
 ALLOWED_TYPES = {"large_airport", "medium_airport"}
 # Optional: restrict to specific countries to keep the graph & METAR fetches small
@@ -15,7 +14,6 @@ COUNTRY_FILTER = None
 def preprocess_airports() -> pd.DataFrame:
     df = pd.read_csv(RAW_DIR / "airports.csv", low_memory=False, keep_default_na=False, na_values=[""])
 
-    # We only keep the useful columns for the knowledge graph
     cols = [
         "icao_code",
         "iata_code",
@@ -41,6 +39,7 @@ def preprocess_airports() -> pd.DataFrame:
         df = df[df["iso_country"].isin(COUNTRY_FILTER)]
 
     df = df.drop_duplicates(subset=["icao_code"]).reset_index(drop=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT_DIR / "airports.csv", index=False, encoding="utf-8", lineterminator="\n")
     print(f"Saved {len(df)} airports -> {OUT_DIR / 'airports.csv'}")
     return df
@@ -78,9 +77,10 @@ def preprocess_routes(airports_df: pd.DataFrame) -> None:
     df = df[df["src_icao"] != df["dst_icao"]]
     df = df.drop_duplicates().reset_index(drop=True)
 
-    # Add a simple route_id for clean RDF resource IRIs
+    # Route IDs are reproducible for a fixed source order.
     df.insert(0, "route_id", [f"R{i+1:06d}" for i in range(len(df))])
 
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT_DIR / "routes.csv", index=False, encoding="utf-8", lineterminator="\n")
     print(f"Saved {len(df)} routes -> {OUT_DIR / 'routes.csv'}")
 

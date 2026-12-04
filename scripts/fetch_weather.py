@@ -65,7 +65,7 @@ def load_airport_codes():
 
 def fetch_weather():
     print("Downloading worldwide METAR observations...")
-    response = requests.get(WEATHER_URL, headers={"User-Agent": "AirportWeatherRML/1.0 (academic project)"},timeout=60)
+    response = requests.get(WEATHER_URL, headers={"User-Agent": "AirportWeatherRML/1.0 (academic project)"}, timeout=60)
     response.raise_for_status()
     csv_content = gzip.decompress(response.content).decode("utf-8-sig")
     lines = csv_content.splitlines()
@@ -88,9 +88,7 @@ def filter_weather(observations, airport_codes):
     filtered = [
         observation
         for observation in observations
-        if (observation.get("station_id") or "")
-        .strip()
-        .upper() in airport_codes
+        if (observation.get("station_id") or "").strip().upper() in airport_codes
     ]
     print(f"Matching observations: {len(filtered)}")
     return filtered
@@ -122,7 +120,7 @@ def clean_weather(observations):
             if key == "station_id":
                 cleaned_observation[key] = value.upper()
             elif key in NUMERIC_FIELDS:
-                cleaned_observation[key] = (clean_numeric_value(value))
+                cleaned_observation[key] = clean_numeric_value(value)
             else:
                 cleaned_observation[key] = value
         cleaned_observation["fetched_at"] = fetched_at
@@ -131,9 +129,7 @@ def clean_weather(observations):
     return cleaned
 
 def save_weather(observations):
-    OUTPUT_FILE.parent.mkdir(
-        parents=True, exist_ok=True
-    )
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT_FILE.open("w", encoding="utf-8") as file:
         json.dump(observations, file, indent=2, ensure_ascii=False, allow_nan=False)
     print(f"Weather data saved to: {OUTPUT_FILE}")
@@ -141,22 +137,13 @@ def save_weather(observations):
 def main():
     airport_codes = load_airport_codes()
     observations = fetch_weather()
-    filtered_observations = filter_weather(
-        observations, airport_codes
-    )
+    filtered_observations = filter_weather(observations, airport_codes)
     if not filtered_observations:
-        raise RuntimeError(
-            "No matching weather observations found."
-        )
+        raise RuntimeError("No matching weather observations found.")
 
-    cleaned_observations = clean_weather(
-        filtered_observations
-    )
+    cleaned_observations = clean_weather(filtered_observations)
     save_weather(cleaned_observations)
-    unique_stations = {
-        observation["station_id"]
-        for observation in cleaned_observations
-    }
+    unique_stations = {observation["station_id"] for observation in cleaned_observations}
     print(f"Unique matched stations: {len(unique_stations)}")
 
 if __name__ == "__main__":

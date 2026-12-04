@@ -26,7 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/** Same Corese loader as validation/ and queries/, with a restricted SELECT AST policy. */
+/** Execute SELECT queries after validating a restricted SPARQL AST. */
 public class CoreseBridge {
     static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
     static final String XSD = "http://www.w3.org/2001/XMLSchema#";
@@ -120,9 +120,12 @@ public class CoreseBridge {
             record.put("name", job.get("name").asText());
             try {
                 validated.add(validate(job.get("query").asText()));
-                record.put("status", "validated"); anyValid = true;
+                record.put("status", "validated");
+                anyValid = true;
             } catch (Exception ex) {
-                validated.add(null); record.put("status", "rejected"); record.put("error", ex.getMessage());
+                validated.add(null);
+                record.put("status", "rejected");
+                record.put("error", ex.getMessage());
                 record.put("failure_stage", ex instanceof SyntaxError ? "syntax_error" : "policy_error");
             }
             jobs.add(record);
@@ -135,7 +138,8 @@ public class CoreseBridge {
         if (execute && anyValid) {
             Graph graph = Graph.create(false);
             Load loader = Load.create(graph);
-            loader.setDefaultGraph(true); loader.setLimit(Integer.MAX_VALUE);
+            loader.setDefaultGraph(true);
+            loader.setLimit(Integer.MAX_VALUE);
             Map<Path, String> fingerprints = new LinkedHashMap<>();
             for (String file : List.of("airports.ttl", "routes.ttl", "weather.ttl")) {
                 Path path = root.resolve("output").resolve(file);
@@ -150,8 +154,13 @@ public class CoreseBridge {
                 long start = System.nanoTime();
                 try {
                     Map<String, Object> result = output(engine.query(engine.compile(validated.get(i))), request.path("max_rows").asInt(20000));
-                    jobs.get(i).putAll(result); jobs.get(i).put("status", "ok");
-                } catch (Exception ex) { jobs.get(i).put("status", "execution_error"); jobs.get(i).put("error", ex.getMessage()); jobs.get(i).put("failure_stage", "execution_error"); }
+                    jobs.get(i).putAll(result);
+                    jobs.get(i).put("status", "ok");
+                } catch (Exception ex) {
+                    jobs.get(i).put("status", "execution_error");
+                    jobs.get(i).put("error", ex.getMessage());
+                    jobs.get(i).put("failure_stage", "execution_error");
+                }
                 jobs.get(i).put("query_ms", (System.nanoTime() - start) / 1_000_000);
             }
             for (var entry : fingerprints.entrySet())

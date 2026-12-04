@@ -4,7 +4,6 @@ Aliases are proposals, not evidence of semantic identity. Noncanonical names nee
 an explicit mapping justified by inspecting the query and saved results. Neither
 the model query nor its results are repaired.
 """
-from collections import Counter
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 import re

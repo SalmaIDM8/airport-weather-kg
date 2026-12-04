@@ -1,4 +1,4 @@
-"""Standard-library transport and Corese process boundary; never installs or pulls anything."""
+"""LLM transport, configuration and local Corese execution."""
 import ctypes
 from datetime import datetime, timezone
 import hashlib
@@ -49,10 +49,11 @@ def read_config(path=None):
         raise PrototypeError("Limites invalides : max_rows <= 20000, Corese <= 300 secondes.")
     if not re.fullmatch(r"(?:512|768|1024|1536|2048)m", config["java_heap"]):
         raise PrototypeError("java_heap doit être compris entre 512m et 2048m parmi les valeurs documentées.")
-    minimum = config.get("minimum_available_gib", 7.0)
-    if isinstance(minimum, bool) or not isinstance(minimum, (int, float)) or not 1 <= minimum <= 64:
-        raise PrototypeError("minimum_available_gib doit être un nombre entre 1 et 64 ; adapter au modèle et au contexte.")
-    config["minimum_available_gib"] = minimum
+    if config["backend"] == "ollama":
+        minimum = config.get("minimum_available_gib", 7.0)
+        if isinstance(minimum, bool) or not isinstance(minimum, (int, float)) or not 1 <= minimum <= 64:
+            raise PrototypeError("minimum_available_gib doit être un nombre entre 1 et 64 ; adapter au modèle et au contexte.")
+        config["minimum_available_gib"] = minimum
     return config
 
 
@@ -69,12 +70,12 @@ def available_gib():
 
 def corese_install(config):
     configured = config.get("corese_home") or os.environ.get("CORESE_HOME")
-    home = Path(configured).expanduser() if configured else Path(os.environ.get("ProgramFiles", "/opt")) / "Corese GUI"
+    home = Path(configured).expanduser().resolve() if configured else Path(os.environ.get("ProgramFiles", "/opt")) / "Corese GUI"
     app = home / "app"
     if not (app / "corese-core-4.6.5.jar").is_file():
         raise PrototypeError("Corese 4.6.5 introuvable. Définir CORESE_HOME vers Corese GUI (dossier contenant app/). Aucun téléchargement automatique.")
     bundled = home / "runtime/bin" / ("java.exe" if os.name == "nt" else "java")
-    java = config.get("java_executable") or (str(bundled) if bundled.is_file() else shutil.which("java"))
+    java = config.get("java_executable") or os.environ.get("JAVA_EXECUTABLE") or (str(bundled) if bundled.is_file() else shutil.which("java"))
     if not java:
         raise PrototypeError("Java/JDK absent. Utiliser le runtime compilateur fourni par Corese GUI ou un JDK 17+.")
     classpath = os.pathsep.join(str(p) for p in sorted(app.glob("*.jar")) if not p.name.startswith("corese-gui-"))
@@ -124,7 +125,7 @@ def model_info(config):
     models = ollama_json(config, "/api/tags").get("models", [])
     model = next((m for m in models if config["model"] in {m.get("name"), m.get("model")}), None)
     if model is None:
-        raise PrototypeError(f"Modèle absent : {config['model']}. Installation manuelle autorisée seulement : ollama pull {config['model']}")
+        raise PrototypeError(f"Modèle absent : {config['model']}. Installer le modèle avec : ollama pull {config['model']}")
     if not model.get("digest", "").startswith(config["model_digest_prefix"]):
         raise PrototypeError("Digest du modèle différent du préfixe configuré. Vérifier la version avant de modifier explicitement la configuration.")
     return {"ollama_version": version.get("version"), "model": config["model"], "digest": model["digest"], "size_bytes": model.get("size")}
@@ -171,7 +172,7 @@ def generate(config, question, directory):
                  "available_gib_before": free, "required_available_gib": required})
     write_json(directory / "generation.json", info)
     if free is not None and free < required:
-        raise PrototypeError(f"RAM disponible insuffisante pour {config['model']} : {free:.1f} Gio ; seuil préventif {required:.1f} Gio. Libérer de la mémoire avant de réessayer ; aucun processus utilisateur n'est fermé.")
+        raise PrototypeError(f"RAM disponible insuffisante pour {config['model']} : {free:.1f} Gio ; seuil préventif {required:.1f} Gio. Libérer de la mémoire avant de réessayer.")
     system = (MODULE / "prompts/system.txt").read_text(encoding="utf-8") + "\n\n" + (MODULE / "prompts/schema.txt").read_text(encoding="utf-8")
     messages = [{"role": "system", "content": system}, {"role": "user", "content": question}]
     payload = {"model": config["model"], "messages": messages, "stream": False, "options": config["options"], "keep_alive": 0}

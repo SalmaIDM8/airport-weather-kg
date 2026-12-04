@@ -1,10 +1,7 @@
-"""Run Corese and compare ALL returned cells with an independent CSV/JSON calculation.
+"""Execute the reference queries and compare their results with the CSV/JSON sources.
 
-Usage: python -B queries/verify.py [--corese-home PATH]
-Defaults to q1/q2/q3. Add --include-historical-q1 only for the complementary archived historical_q1.
-Only Python's standard library and the existing Corese/Java installation are used.
-Exports default to queries/results/; --results-dir can preserve existing exports.
-Existing validation files are not run or changed.
+Exports default to queries/results/. The optional historical Q1 is separate
+from the three official questions.
 """
 import argparse
 import collections
@@ -15,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,11 +24,13 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def protected_hashes():
-    paths = [p for d in ("data", "mappings", "output", "scripts", "validation")
-             for p in (ROOT / d).rglob("*") if p.is_file()]
-    paths += [ROOT / name for name in ("README.md", "requirements.txt", ".gitignore")]
-    paths += [ROOT / "queries" / name for name in ("q1.rq", "q2.rq", "q3.rq", "history/q1.rq")]
+def input_hashes(include_history=False):
+    paths = [ROOT / name for name in (
+        "data/airports/airports.csv", "data/airports/routes.csv", "data/weather/metar.json",
+        "output/airports.ttl", "output/routes.ttl", "output/weather.ttl",
+        "queries/q1.rq", "queries/q2.rq", "queries/q3.rq")]
+    if include_history:
+        paths.append(ROOT / "queries/history/q1.rq")
     return {p.relative_to(ROOT).as_posix(): sha(p) for p in paths}
 
 
@@ -53,12 +53,13 @@ def normalize(row):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--corese-home", type=Path, default=Path("C:/Program Files/Corese GUI"))
+    parser.add_argument("--corese-home", type=Path, default=None)
+    parser.add_argument("--java-executable", default=None, help="Java executable; JAVA_EXECUTABLE or bundled Java by default")
     parser.add_argument("--include-historical-q1", action="store_true", help="Inclure historical_q1 complémentaire ; q1/q2/q3 seules par défaut")
     parser.add_argument("--results-dir", type=Path, default=RESULTS, help="Dossier d'exports ; choisir un nouveau dossier pour conserver les anciens résultats")
     args = parser.parse_args()
     results = args.results_dir.resolve()
-    before = protected_hashes()
+    before = input_hashes(args.include_historical_q1)
     airports_list = csv_rows("data/airports/airports.csv")
     airports = {a["icao_code"]: a for a in airports_list}
     routes = csv_rows("data/airports/routes.csv")
@@ -78,10 +79,13 @@ def main():
         raise RuntimeError(f"Conflicting source distances; a business decision is required: {conflicts}")
     distance = {pair: next(iter(values)) for pair, values in distances.items()}
 
-    java = args.corese_home / "runtime/bin/java.exe"
-    app = args.corese_home / "app"
-    if not java.is_file() or not (app / "corese-core-4.6.5.jar").is_file():
-        raise RuntimeError("Existing Corese 4.6.5 / bundled Java not found; no installation attempted")
+    configured_home = args.corese_home or os.environ.get("CORESE_HOME")
+    home = Path(configured_home).expanduser().resolve() if configured_home else Path(os.environ.get("ProgramFiles", "/opt")) / "Corese GUI"
+    app = home / "app"
+    bundled = home / "runtime/bin" / ("java.exe" if os.name == "nt" else "java")
+    java = args.java_executable or os.environ.get("JAVA_EXECUTABLE") or (str(bundled) if bundled.is_file() else shutil.which("java"))
+    if not java or not (app / "corese-core-4.6.5.jar").is_file():
+        raise RuntimeError("Corese 4.6.5 / Java not found; configure CORESE_HOME and JAVA_EXECUTABLE")
     classpath = os.pathsep.join(str(p) for p in sorted(app.glob("*.jar")) if not p.name.startswith("corese-gui-"))
     subprocess.run([str(java), "-Xmx2g", "-Dfile.encoding=UTF-8", "-Djava.awt.headless=true",
                     "--class-path", classpath, str(ROOT / "queries/RunQueries.java"), str(ROOT), str(results),
@@ -190,18 +194,19 @@ def main():
     if len(accepted) != len(cases["accepted_rows"]):
         failures.append("visibility_test_duplicates")
     summary["visibility_test_cases"] = case_checks
-    after = protected_hashes()
+    after = input_hashes(args.include_historical_q1)
     changed = [path for path in before.keys() | after.keys() if before.get(path) != after.get(path)]
-    summary["protected_files_checked"] = len(before)
-    summary["protected_files_changed"] = changed
+    summary["input_sha256"] = before
+    summary["changed_inputs"] = changed
+    summary["inputs_unchanged"] = not changed
     if changed:
-        failures.append("protected_files_changed")
+        failures.append("inputs_changed")
     summary["passed"] = not failures
     summary["failures"] = failures
     (results / "verification.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if failures:
         raise SystemExit("Verification failed: " + ", ".join(failures))
-    print(f"PASS: {len(before)} protected files unchanged; {len(case_checks)} visibility cases verified in Corese")
+    print(f"PASS: {len(before)} inputs unchanged; {len(case_checks)} visibility cases verified in Corese")
 
 
 if __name__ == "__main__":

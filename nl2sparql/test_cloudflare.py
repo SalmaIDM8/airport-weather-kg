@@ -4,18 +4,20 @@ from email.message import Message
 import io
 import json
 from pathlib import Path
+from runpy import run_path
 import shutil
 import subprocess
 import threading
 import time
 import unittest
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from urllib.request import HTTPSHandler
 from urllib.response import addinfourl
 
 from . import __main__ as cli
-from .cloudflare import MODEL, NoRedirect, final_content, generate_cloudflare, post_worker, worker_url
-from .runtime import MODULE, PrototypeError, corese, model_info, new_run, read_config, write_json
+from .cloudflare import NoRedirect, generate_cloudflare, post_worker, worker_url
+from .runtime import MODULE, PrototypeError, corese, corese_install, model_info, read_config
 
 
 def profile():
@@ -23,7 +25,12 @@ def profile():
         return read_config(MODULE / "config.cloudflare.json")
 
 
-class WorkerClientTests(unittest.TestCase):
+class ArtifactTests(unittest.TestCase):
+    def new_run(self, label):
+        return Path(self.enterContext(TemporaryDirectory(prefix=label + "_")))
+
+
+class WorkerClientTests(ArtifactTests):
     @classmethod
     def setUpClass(cls):
         if not shutil.which("node"):
@@ -33,7 +40,7 @@ class WorkerClientTests(unittest.TestCase):
         cls.question = cls.fixture["generation"]["messages"][1]["content"]
 
     def invoke(self, response=None, status=200, raw=None):
-        directory = new_run("mock_cloudflare")
+        directory = self.new_run("mock_cloudflare")
         payload = raw if raw is not None else json.dumps(response or self.fixture).encode()
         with patch("nl2sparql.cloudflare.corese_install"), \
              patch("nl2sparql.cloudflare.post_worker", return_value=(status, {}, payload)) as transport:
@@ -96,7 +103,7 @@ class WorkerClientTests(unittest.TestCase):
         for question in [" ", "x" * 5001, "😀" * 5000]:
             with patch("nl2sparql.cloudflare.post_worker") as transport, patch("nl2sparql.cloudflare.corese_install"):
                 with self.assertRaises(PrototypeError):
-                    generate_cloudflare(profile(), question, new_run("mock_body_limit"))
+                    generate_cloudflare(profile(), question, self.new_run("mock_body_limit"))
             transport.assert_not_called()
 
     def test_response_byte_cap_is_enforced(self):
@@ -117,16 +124,16 @@ class WorkerClientTests(unittest.TestCase):
             ("success", reference),
         ]
         for outcome, candidate in candidates:
-            directory = new_run("mock_cli_cloudflare")
+            directory = self.new_run("mock_cli_cloudflare")
             with self.subTest(outcome=outcome), patch.object(cli, "read_config", return_value=profile()), \
                  patch.object(cli, "new_run", return_value=directory), patch.object(cli, "model_info"), \
                  patch.object(cli, "generate", return_value="SELECT * WHERE {}"), \
                  patch.object(cli, "corese", return_value={"jobs": [reference, candidate]}), \
                  patch("sys.argv", ["nl2sparql", "evaluate", "--only", "q1"]), patch("sys.stdout", new_callable=io.StringIO):
-                cli.main()
+                self.assertEqual(cli.main(), 0 if outcome == "success" else 1)
             evaluation = json.loads((directory / "evaluation.json").read_text(encoding="utf-8"))
             self.assertEqual(evaluation[0]["outcome"], outcome)
-        directory = new_run("mock_cli_generation_error")
+        directory = self.new_run("mock_cli_generation_error")
         with patch.object(cli, "read_config", return_value=profile()), patch.object(cli, "new_run", return_value=directory), \
              patch.object(cli, "model_info"), patch.object(cli, "generate", side_effect=PrototypeError("Fixture failure", "generation_error")), \
              patch.object(cli, "corese") as engine, patch("sys.argv", ["nl2sparql", "evaluate", "--only", "q1"]), patch("sys.stdout", new_callable=io.StringIO):
@@ -141,7 +148,7 @@ class WorkerClientTests(unittest.TestCase):
         candidate = {"status": "ok", "row_count": 1, "columns": ["destCode"], "rows": [{"destCode": cell}]}
         case = {"id": "q1", "question": "Fixture with reviewed destination role", "reference": "queries/q1.rq",
                 "column_mapping": {"arrivalIcao": "destCode"}}
-        directory = new_run("mock_cli_reviewed_alignment")
+        directory = self.new_run("mock_cli_reviewed_alignment")
         with patch.object(cli, "read_config", return_value=profile()), patch.object(cli, "new_run", return_value=directory), \
              patch.object(cli, "model_info"), patch.object(cli, "evaluation_cases", return_value=[case]), \
              patch.object(cli, "generate", return_value="SELECT * WHERE {}"), \
@@ -152,7 +159,23 @@ class WorkerClientTests(unittest.TestCase):
         self.assertEqual(record["outcome"], "success_after_alignment")
 
 
-class TransportAndCoreseTests(unittest.TestCase):
+class TransportAndCoreseTests(ArtifactTests):
+    def test_prompt_sync_import_does_not_write(self):
+        with patch.object(Path, "write_text") as write:
+            run_path(str(MODULE / "cloudflare/sync_prompt.py"), run_name="sync_prompt_import")
+        write.assert_not_called()
+
+    def test_corese_uses_environment_and_explicit_java(self):
+        home = self.new_run("corese_home")
+        app = home / "app"
+        app.mkdir()
+        (app / "corese-core-4.6.5.jar").touch()
+        with patch.dict("os.environ", {"CORESE_HOME": str(home), "JAVA_EXECUTABLE": "custom-java"}):
+            java, classpath = corese_install({})
+            self.assertEqual(java, "custom-java")
+            self.assertIn(str(app / "corese-core-4.6.5.jar"), classpath)
+            self.assertEqual(corese_install({"java_executable": "explicit-java"})[0], "explicit-java")
+
     def test_descriptive_user_agent_at_transport_boundary(self):
         # Run the real urllib opener's request preparation, stopping before any
         # DNS/socket/TLS operation. No browser identity or network call is used.
@@ -210,7 +233,7 @@ class TransportAndCoreseTests(unittest.TestCase):
         jobs = [{"name": "syntax", "query": "SELECT WHERE {{{ broken"},
                 {"name": "policy", "query": "SELECT * WHERE { SERVICE <http://fixture.invalid/> { ?s ?p ?o } }"},
                 {"name": "count", "query": "PREFIX schema: <https://schema.org/> SELECT (COUNT(?a) AS ?count) WHERE { ?a a schema:Airport }"}]
-        response = corese(profile(), jobs, new_run("cloudflare_local_corese"))
+        response = corese(profile(), jobs, self.new_run("cloudflare_local_corese"))
         self.assertEqual(response["jobs"][0]["failure_stage"], "syntax_error")
         self.assertEqual(response["jobs"][1]["failure_stage"], "policy_error")
         self.assertEqual(response["jobs"][2]["status"], "ok")

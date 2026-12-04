@@ -1,4 +1,5 @@
 import csv
+import importlib.util
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -8,6 +9,13 @@ from scripts import preprocess_airports as preprocessing
 
 
 class PreprocessingTests(unittest.TestCase):
+    def test_import_does_not_create_output_directory(self):
+        spec = importlib.util.spec_from_file_location("preprocessing_import_test", preprocessing.__file__)
+        module = importlib.util.module_from_spec(spec)
+        with patch.object(Path, "mkdir") as mkdir:
+            spec.loader.exec_module(module)
+        mkdir.assert_not_called()
+
     def test_na_codes_survive_and_empty_fields_stay_missing(self):
         columns = ["icao_code", "iata_code", "name", "type", "municipality", "iso_country",
                    "continent", "latitude_deg", "longitude_deg", "elevation_ft"]

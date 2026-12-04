@@ -1,18 +1,34 @@
-"""Technical tests. Fixtures/mocks are NOT a real LLM generation."""
-import copy
+"""Tests for extraction, result comparison and local Corese execution."""
 import json
 from pathlib import Path
 import subprocess
 import unittest
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from .evaluation import compare
 from .__main__ import evaluation_cases
-from .runtime import (ROOT, PrototypeError, corese, extract_query, generate, new_run, read_config,
+from .package_zip import included
+from .runtime import (ROOT, PrototypeError, corese, extract_query, generate, read_config,
                       memory_requirement, write_json)
 
 
-class ExtractionTests(unittest.TestCase):
+class ArtifactTests(unittest.TestCase):
+    def new_run(self, label):
+        return Path(self.enterContext(TemporaryDirectory(prefix=label + "_")))
+
+
+class ExtractionTests(ArtifactTests):
+    def test_package_contains_runner_and_evidence_without_local_notes(self):
+        paths = {path.relative_to(ROOT).as_posix() for path in included()}
+        self.assertIn("validation/run-corese.ps1", paths)
+        self.assertIn("queries/q3.rq", paths)
+        self.assertIn("nl2sparql/experiments/q4-cloudflare-2026-12-04/evaluation.json", paths)
+        self.assertNotIn("nl2sparql/FINALISATION.md", paths)
+        self.assertNotIn("nl2sparql/HISTORIQUE.md", paths)
+        self.assertNotIn("nl2sparql/cloudflare/LOCAL_CHECKS.json", paths)
+        self.assertFalse(any("runs" in Path(path).parts or "results" in Path(path).parts for path in paths))
+
     def test_memory_threshold_depends_on_profile_and_weights(self):
         light = read_config()
         heavy = read_config(ROOT / "nl2sparql/config.7b.json")
@@ -21,7 +37,7 @@ class ExtractionTests(unittest.TestCase):
         self.assertGreater(memory_requirement(light, {"size_bytes": 5 * 2**30}), 5)
 
     def test_low_memory_blocks_before_chat(self):
-        directory = new_run("mock_low_memory")
+        directory = self.new_run("mock_low_memory")
         with patch("nl2sparql.runtime.corese_install"), \
              patch("nl2sparql.runtime.model_info", return_value={"size_bytes": 1_900_000_000}), \
              patch("nl2sparql.runtime.available_gib", return_value=2.9), \
@@ -34,7 +50,7 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(metadata["status"], "preflight")
 
     def test_bad_model_response_keeps_version_metadata(self):
-        directory = new_run("mock_generation_metadata")
+        directory = self.new_run("mock_generation_metadata")
         response = {"done": True, "done_reason": "stop", "message": {"content": "```sparql\nSELECT * WHERE {}\n```\nextra"}}
         info = {"model": "fixture", "digest": "fixture-digest", "ollama_version": "fixture-version"}
         with patch("nl2sparql.runtime.corese_install"), patch("nl2sparql.runtime.model_info", return_value=info), \
@@ -58,7 +74,7 @@ class ExtractionTests(unittest.TestCase):
 
     def test_no_remote_config(self):
         config = read_config()
-        directory = new_run("unit_config")
+        directory = self.new_run("unit_config")
         config["ollama_url"] = "https://example.com"
         path = directory / "config.json"
         write_json(path, config)
@@ -68,7 +84,7 @@ class ExtractionTests(unittest.TestCase):
     def test_process_timeout_is_explicit(self):
         with patch("nl2sparql.runtime.subprocess.run", side_effect=subprocess.TimeoutExpired("java", 1)):
             with self.assertRaisesRegex(PrototypeError, "processus Java arrêté"):
-                corese(read_config(), [{"name": "x", "query": "SELECT * WHERE {}"}], new_run("timeout"))
+                corese(read_config(), [{"name": "x", "query": "SELECT * WHERE {}"}], self.new_run("timeout"))
 
 
 def result(rows):
@@ -121,7 +137,6 @@ class EvaluationTests(unittest.TestCase):
                     self.assertEqual(compared["business_duplicates"], 7431)
                 else:
                     review = json.loads((path / "manual_review.json").read_text(encoding="utf-8"))
-                    # The reviewed maps are evidence from the original inspections, not new guesses.
                     mapping = review["comparison"]["column_mapping"]
                     self.assertIsNotNone(mapping)
                     compared = compare(current_ids[name], *jobs, mapping)
@@ -157,7 +172,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(compare("q1", ref, wrong)["status"], "semantic_mismatch")
 
 
-class CoreseTests(unittest.TestCase):
+class CoreseTests(ArtifactTests):
     def test_ast_policy(self):
         allowed = {name: (ROOT / "queries" / (name + ".rq")).read_text(encoding="utf-8") for name in ("q1", "q2", "q3")}
         allowed["literal_keywords"] = 'SELECT ("INSERT DELETE LOAD CLEAR DROP CREATE SERVICE" AS ?text) WHERE {}'
@@ -181,7 +196,7 @@ class CoreseTests(unittest.TestCase):
             "invalid": "SELECT WHERE {{{ broken",
         }
         jobs = [{"name": name, "query": query} for name, query in {**allowed, **denied}.items()]
-        response = corese(read_config(), jobs, new_run("policy_tests"), execute=False)
+        response = corese(read_config(), jobs, self.new_run("policy_tests"), execute=False)
         for job in response["jobs"]:
             with self.subTest(job=job["name"]):
                 self.assertEqual(job["status"], "validated" if job["name"] in allowed else "rejected", job)
@@ -189,7 +204,7 @@ class CoreseTests(unittest.TestCase):
     def test_existing_references_and_row_cap(self):
         jobs = [{"name": name, "query": (ROOT / "queries" / (name + ".rq")).read_text(encoding="utf-8")}
                 for name in ("q1", "q2", "q3")]
-        response = corese(read_config(), jobs, new_run("reference_bridge"))
+        response = corese(read_config(), jobs, self.new_run("reference_bridge"))
         self.assertEqual(response["triples"], 519269)
         for job, expected in zip(response["jobs"], (236, 9362, 8703)):
             with self.subTest(job=job["name"]):
@@ -198,7 +213,7 @@ class CoreseTests(unittest.TestCase):
         # Test cap independently on the already existing dataset, with a cheap bounded query.
         config = read_config()
         config["max_rows"] = 1
-        capped = corese(config, [{"name": "cap", "query": "SELECT ?x WHERE { VALUES ?x { 1 2 } }"}], new_run("row_cap"))
+        capped = corese(config, [{"name": "cap", "query": "SELECT ?x WHERE { VALUES ?x { 1 2 } }"}], self.new_run("row_cap"))
         self.assertEqual(capped["jobs"][0]["status"], "execution_error")
         self.assertIn("max_rows", capped["jobs"][0]["error"])
 

@@ -50,8 +50,7 @@ def post_worker(url, payload, timeout):
             received.put((result, None))
         except Exception as exc:
             received.put((None, exc))
-    # This thread owns only this request. A stalled transport cannot extend the
-    # caller's deadline; on CLI exit no model/service/process is stopped by us.
+    # Bound total elapsed time even if the transport stalls.
     threading.Thread(target=fetch, daemon=True).start()
     try:
         result, error = received.get(timeout=timeout)

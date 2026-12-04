@@ -1,103 +1,77 @@
-# Références officielles — lot 1 du 5 décembre 2026
+# Requêtes de compétence et résultats vérifiés
 
-| Question | Ancien identifiant | Référence | Résultat vérifié |
-|---|---|---|---:|
-| Q1 — destinations sans escale depuis LFPG, météo facultative | Q2 | [q1.rq](q1.rq) | 236 destinations, dont 222 avec observation |
-| Q2 — paires orientées IFR/LIFR classées | Q4 | [q2.rq](q2.rq) | 9 362 paires : 919 de score 2 et 8 443 de score 1 |
-| Q3 — sans escale, distance < 1 000 km, vent < 15 kt, visibilité garantie ≥ 5 statute miles | Q6 | [q3.rq](q3.rq) | 8 703 paires |
+Les trois références sont exécutées dans Corese 4.6.5 sur un graphe par défaut
+sans inférence RDFS. Aucune requête ne contient de `LIMIT` ; les résultats complets
+sont comparés aux CSV préparés et au JSON météo, indépendamment du moteur RDF.
 
-Le corps des trois requêtes est identique à celui des références historiques ;
-seuls les commentaires de numérotation changent. Les originaux sont conservés dans
-[history/](history/README.md), y compris l'ancienne Q1 hors parcours officiel.
+| Question | Référence | Résultat |
+|---|---|---:|
+| Q1 — destinations sans escale depuis LFPG, avec météo facultative | [q1.rq](q1.rq) | 236 destinations, dont 222 avec observation |
+| Q2 — paires orientées IFR/LIFR classées | [q2.rq](q2.rq) | 9 362 paires : 919 de score 2 et 8 443 de score 1 |
+| Q3 — distance < 1 000 km, vent < 15 kt, visibilité garantie ≥ 5 statute miles, sans escale | [q3.rq](q3.rq) | 8 703 paires |
 
-## Données et graphe corrigés
+## Interprétation
 
-Les observations météo restent l'instantané du 30 novembre 2026, collecté à
-06:31:28Z. Aucun téléchargement météo ni nouvelle génération LLM n'est nécessaire.
-Les routes sont des liaisons enregistrées, sans preuve d'activité commerciale actuelle.
+Q1 conserve les 14 destinations sans météo via `OPTIONAL`. La température manque
+sur 16 lignes : ces 14 destinations et deux observations sans température.
+Le code LFPG est paramétrable dans la requête ; le calcul indépendant contrôle
+la version LFPG fournie et doit être adapté si ce paramètre change.
 
-Le prétraitement conserve `NA` : 14 pays et 1 346 continents restaurés. Les champs
-vides restent manquants. Les 4 662 identifiants ICAO et les 63 850 routes sont
-inchangés. L'élévation est publiée en pieds via `ex:elevationFeet`, avec le même
-littéral `xsd:float` issu de `elevation_ft`.
+Q2 compte une unité par extrémité dont la catégorie connue est IFR ou LIFR,
+indépendamment des compagnies. Une catégorie inconnue reste absente, sans être
+considérée comme favorable. Le classement est décroissant par score puis distance,
+avec un ordre déterministe sur les codes ICAO en cas d'égalité.
 
-Le graphe régénéré avec RMLMapper 8.1.0 puis validé dans Corese contient **519 269 triplets**, sans inférence RDFS :
+Q3 conserve la chaîne de visibilité et distingue mesure exacte et borne inférieure.
+`n+` satisfait le seuil uniquement si `n ≥ 5`. Les formats inconnus et mesures
+absentes sont exclus, sans remplacement par zéro. La réponse comprend 1 047 paires
+avec visibilité exacte, 5 579 avec `6+` et 2 077 avec `10+`.
 
-| Fichier | Triplets | Ressources |
-|---|---:|---:|
-| `output/airports.ttl` | 50 905 | 4 662 |
-| `output/routes.ttl` | 446 351 | 63 850 |
-| `output/weather.ttl` | 22 013 | 2 746 |
+La météo est l'instantané du 30 novembre 2026 ; les routes ne prouvent pas une
+activité commerciale actuelle. Il existe une observation par station et une
+distance cohérente par couple dans cet instantané. Le vérificateur refuse de
+choisir silencieusement une observation ou une distance en cas d'ambiguïté.
 
-## Vérification locale sans LLM
-
-```powershell
-python -B queries/verify.py --results-dir queries/results/lot1-2026-12-05
-```
-
-Le lanceur charge les trois Turtle dans un même graphe par défaut Corese 4.6.5.
-Le vérificateur compare toutes les lignes et cellules à un calcul indépendant
-sur les CSV préparés et le JSON météo : clés métier, doublons, colonnes, valeurs
-absentes, nombres et ordre. Les valeurs numériques sont normalisées avec `Decimal`.
-Les requêtes n'ont pas de `LIMIT` ; aucun résultat n'est tronqué.
-
-Q1 conserve les destinations sans météo via `OPTIONAL` : 14 sans observation,
-16 sans température. Q2 compte les extrémités dont la catégorie connue est IFR ou
-LIFR ; une catégorie inconnue reste absente, sans être considérée comme favorable.
-Le classement est décroissant par score puis distance, suivi d'un ordre déterministe
-sur les codes ICAO. Les distances sont cohérentes par couple dans cet instantané.
-
-Pour Q3, `n+` désigne une borne inférieure : seules les formes numériques reconnues
-avec minimum ≥ 5 sont admises. La chaîne originale et l'indicateur de borne sont
-conservés. Les mesures absentes ne sont pas remplacées par zéro. Le lanceur teste
-le bloc SPARQL de visibilité réellement utilisé avec 26 entrées `VALUES` locales.
-La sortie attendue comprend 1 047 paires à visibilité exacte, 5 579 avec `6+` et
-2 077 avec `10+`.
-
-Les exports locaux `run.json`, `q1.json`, `q2.json`, `q3.json`,
-`verification.json` et `visibility_cases.json` conservent les résultats complets,
-empreintes et contrôles. `queries/results/` reste ignoré par Git. Un nouveau
-sous-dossier évite de confondre les anciens exports avec les nouvelles questions.
-
-Pour vérifier aussi l'ancienne Q1 :
+## Reproduction
 
 ```powershell
-python -B queries/verify.py --include-historical-q1 --results-dir queries/results/lot1-with-history
+python -B queries/verify.py
+# Pour conserver les exports d'un passage précédent :
+python -B queries/verify.py --results-dir queries/results/verification
 ```
 
-Elle produit `historical_q1.json` (14 563 paires attendues), distinct de Q1 officielle.
-Une seule observation par station est présente ; le vérificateur refuse de choisir
-silencieusement une observation en cas de multiplicité future.
+Comme les autres lanceurs, le script utilise `CORESE_HOME` et `JAVA_EXECUTABLE`.
+Les options `--corese-home` et `--java-executable` sont prioritaires. Le Java embarqué
+est préféré au Java du PATH si aucun exécutable n'est configuré.
 
-## Expériences LLM conservées
+Le contrôle vérifie toutes les cellules, clés métier, colonnes, valeurs absentes,
+doublons et ordre des résultats ; les nombres sont normalisés avec `Decimal`.
+Il vérifie aussi 26 cas de visibilité en exécutant le bloc SPARQL de Q3 avec des
+entrées `VALUES` locales. Les empreintes portent uniquement sur les CSV/JSON,
+les trois RDF et les requêtes utilisés ; les README et rapports tiers ne participent
+pas à la réussite du calcul.
 
-Les preuves sous `nl2sparql/experiments/` restent celles du 4 décembre, sur
-517 909 triplets. Leurs noms, requêtes, prompts, réponses et empreintes ne changent pas.
-La correspondance Q2 → Q1, Q4 → Q2, Q6 → Q3 est explicite lors de leur relecture.
-Les résultats originaux restent : Q1 et Q3 équivalentes après revue d'alias ; Q2 en
-échec de déduplication, avec 16 793 lignes pour 9 362 paires. Voir
-[le rapport expérimental](../nl2sparql/EVALUATION.md).
+Les exports `run.json`, `q1.json`, `q2.json`, `q3.json`, `verification.json` et
+`visibility_cases.json` sont régénérables sous `queries/results/`, ignoré par Git.
+Les réponses attendues ont été vérifiées sans doublon, paire manquante ou
+supplémentaire, cellule différente ni erreur de classement.
 
-## Vérifications réellement effectuées pour le lot 1
+Le graphe contient 519 269 triplets : 50 905 dans `airports.ttl`, 446 351 dans
+`routes.ttl` et 22 013 dans `weather.ttl`. La [validation RDF](../validation/PROCEDURE.md)
+contrôle séparément sa structure et ses liens.
 
-Les trois commandes RMLMapper ont terminé avec succès. Corese 4.6.5 a chargé
-519 269 triplets ; la validation RDF ne relève aucune erreur de datatype,
-cardinalité, IRI, référence orpheline ou plage numérique contrôlée.
+## Références historiques et LLM
 
-La comparaison indépendante exhaustive retrouve 236 / 9 362 / 8 703 lignes,
-sans doublon, paire manquante/supplémentaire ni cellule différente. Le tri est
-conforme et les 26 cas de visibilité passent. Les nouveaux exports restent dans
-`queries/results/lot1-2026-12-05/` ; les anciens exports restent intacts.
+Les anciennes Q2/Q4/Q6 correspondent aux Q1/Q2/Q3 actuelles.
+Les [quatre références originales](history/README.md) sont conservées sans
+modification ; l'ancienne Q1 est hors parcours officiel. Pour la vérifier :
 
-La suite NL → SPARQL passe ses 31 tests Python, avec transports LLM simulés ;
-le test de prétraitement passe avec Python 3.13/pandas, et les 12 tests JS passent.
-Les expériences, CSV bruts et JSON météo ont été contrôlés par empreintes :
-aucun des 147 fichiers concernés n'a changé. Aucune nouvelle génération LLM.
+```powershell
+python -B queries/verify.py --include-historical-q1 --results-dir queries/results/with-history
+```
 
-Les requêtes générées archivées ont aussi été réexécutées localement sur le RDF
-corrigé, sans modifier leurs traces. Q1 et Q3 restent équivalentes après alignement
-explicite des alias ; Q2 conserve 16 793 lignes et 7 431 doublons excédentaires.
-Le nouveau contrôle est enregistré sous `nl2sparql/runs/lot1-replay/review.json`.
-La vérification facultative de l'ancienne Q1 retrouve 14 563 paires et toutes leurs
-cellules, sans écart. Les références historiques copiées dans `history/` sont
-identiques octet pour octet aux fichiers d'origine.
+Elle produit `historical_q1.json` (14 563 paires). Les dossiers LLM conservent leurs
+identifiants, prompts et empreintes d'origine, sur le RDF antérieur de 517 909 triplets.
+Leurs requêtes enregistrées ont aussi été exécutées sur le RDF corrigé : Q1/Q3
+restent équivalentes après revue d'alias ; Q2 conserve son échec de déduplication.
+Voir [l'évaluation expérimentale](../nl2sparql/EVALUATION.md).

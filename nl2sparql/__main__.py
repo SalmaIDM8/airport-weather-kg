@@ -56,8 +56,8 @@ def main():
     try:
         config = read_config(args.config)
         if args.command == "doctor":
-            print("RAM libre (Gio, si Windows) :", available_gib())
             if config["backend"] == "ollama":
+                print("RAM libre (Gio, si Windows) :", available_gib())
                 print("Seuil RAM configuré (Gio) :", config["minimum_available_gib"])
             corese_install(config)
             print("Corese 4.6.5 et Java trouvés.")
@@ -67,7 +67,7 @@ def main():
         if args.command == "check":
             response = corese(config, [{"name": "query", "query": args.query_file.read_text(encoding="utf-8")}], directory, args.execute)
             show_result(response["jobs"][0], config["display_rows"])
-            print("Artefacts :", directory.relative_to(ROOT))
+            print("Artefacts :", directory)
             return 0 if response["jobs"][0]["status"] in {"ok", "validated"} else 1
         if args.command == "ask":
             question = args.question_file.read_text(encoding="utf-8") if args.question_file else args.question
@@ -79,7 +79,7 @@ def main():
             print("\nRequête réellement générée :\n" + query)
             response = corese(config, [{"name": "generated", "query": query}], directory)
             show_result(response["jobs"][0], config["display_rows"])
-            print("Artefacts :", directory.relative_to(ROOT))
+            print("Artefacts :", directory)
             return 0 if response["jobs"][0]["status"] == "ok" else 1
         # References are read ONLY after generation and are never passed to any LLM.
         cases = evaluation_cases(args.cases, args.only)
@@ -115,7 +115,7 @@ def main():
                 results.append(record)
                 write_json(directory / "evaluation.json", results)
                 print("Évaluation :", json.dumps(record["comparison"], ensure_ascii=False), flush=True)
-        print("Artefacts :", directory.relative_to(ROOT))
+        print("Artefacts :", directory)
         return 0 if results and all(r["comparison"]["status"] == "equivalent_on_snapshot" for r in results) else 1
     except (PrototypeError, OSError, ValueError, KeyError) as exc:
         if directory:

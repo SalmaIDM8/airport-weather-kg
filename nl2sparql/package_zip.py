@@ -1,10 +1,12 @@
-"""Build the lightweight submission ZIP, without weights, tools or generated run artifacts."""
+"""Package the project sources, data and selected experimental evidence."""
 from pathlib import Path
 import json
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
-ALLOWED = {".py", ".java", ".rq", ".md", ".json", ".jsonc", ".js", ".mjs", ".csv", ".ttl", ".txt"}
+ALLOWED = {".py", ".java", ".rq", ".md", ".json", ".jsonc", ".js", ".mjs", ".csv", ".ttl", ".txt", ".ps1"}
+LOCAL_NOTES = {"nl2sparql/FINALISATION.md", "nl2sparql/COMMIT_FILES.txt",
+               "nl2sparql/HISTORIQUE.md", "nl2sparql/cloudflare/LOCAL_CHECKS.json"}
 
 
 def included():
@@ -17,16 +19,17 @@ def included():
                 continue
             if any(part in {"runs", "results", "dist", "__pycache__", ".venv", "venv", "node_modules"} for part in relative.parts):
                 continue
-            if relative.as_posix() == "validation/report.json":
+            if relative.as_posix() in LOCAL_NOTES | {"validation/report.json"}:
                 continue
             if path.suffix in ALLOWED or path.name in {".gitignore", ".gitkeep"}:
                 yield path
 
 
 def main():
-    config = json.loads((ROOT / "nl2sparql/config.json").read_text(encoding="utf-8"))
-    if config["corese_home"] or config["java_executable"]:
-        raise SystemExit("Use the portable empty path configuration before packaging; configure machine paths via environment.")
+    for path in (ROOT / "nl2sparql").glob("config*.json"):
+        config = json.loads(path.read_text(encoding="utf-8"))
+        if config["corese_home"] or config["java_executable"]:
+            raise SystemExit(f"Remove machine-specific paths from {path.name}; use environment variables instead.")
     destination = ROOT / "nl2sparql/dist/airport-weather-kg.zip"
     destination.parent.mkdir(exist_ok=True)
     paths = list(included())

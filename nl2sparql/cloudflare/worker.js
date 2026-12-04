@@ -6,8 +6,6 @@ const SYSTEM = "Translate the user's French or English question into one read-on
 const MODEL = "@cf/openai/gpt-oss-120b";
 const PARAMETERS = Object.freeze({ max_tokens: 4096, temperature: 0, seed: 42,
   stream: false, reasoning: Object.freeze({ effort: "low" }) });
-// Nested reasoning.effort is documented and was confirmed with messages in
-// the user's successful Free Worker call. Reasoning is reduced, not disabled.
 const MAX_BODY_BYTES = 16384;
 const MAX_QUESTION_CHARACTERS = 5000;
 const INFERENCE_DEADLINE_MS = 60000;
@@ -120,7 +118,7 @@ function upstreamFailure(error) {
 export default {
   async fetch(request, env) {
     if (new URL(request.url).pathname !== "/generate")
-      return failure("not_found", "Route inexistante.", 404); // /test is deliberately absent.
+      return failure("not_found", "Route inexistante.", 404);
     if (request.method !== "POST")
       return failure("method_not_allowed", "Utiliser POST /generate.", 405, {}, { Allow: "POST" });
     let question;

@@ -2,9 +2,10 @@
 
 Ce projet relie des aéroports et des liaisons aériennes à des observations météo
 METAR. Deux sources indépendantes sont intégrées : les CSV du jeu Kaggle
-« Global Flights, Airports & Airlines » et le cache METAR d'[Aviation Weather](https://aviationweather.gov/data/cache/metars.cache.csv.gz).
+[« Global Flights, Airports & Airlines »](https://www.kaggle.com/datasets/darkmatternet/global-flights-airports-airlines/versions/1)
+et le cache METAR d'[Aviation Weather](https://aviationweather.gov/data/cache/metars.cache.csv.gz).
 Les fichiers fournis permettent de travailler hors ligne sur l'instantané du
-30 novembre 2026. L'URL et la version exactes de l'export Kaggle restent à préciser.
+30 novembre 2026 pour la météo.
 
 ## Pipeline et modèle
 
@@ -35,12 +36,40 @@ Les [résultats SPARQL](queries/RESULTATS.md) expliquent les valeurs absentes,
 la déduplication et la visibilité `n+`. Les anciennes références Q2/Q4/Q6 correspondent
 aux nouvelles Q1/Q2/Q3 ; l'ancienne Q1 est un [complément historique](queries/history/README.md).
 
+## Provenance des sources
+
+Le jeu Kaggle est publié par **DarkMatterNet**, identifiant
+`darkmatternet/global-flights-airports-airlines`, **version 1**. Les
+[métadonnées publiques](https://www.kaggle.com/api/v1/datasets/view/darkmatternet/global-flights-airports-airlines)
+datent cette version du **9 avril 2026 à 06:26:50.237 UTC** et déclarent
+OurAirports et OpenFlights comme sources amont. La licence affichée est
+« Database: Open Database, Contents: © Original Authors ».
+
+La comparaison avec l'[archive de la version 1](https://www.kaggle.com/api/v1/datasets/download/darkmatternet/global-flights-airports-airlines?datasetVersionNumber=1),
+effectuée le 5 décembre 2026, confirme les fichiers bruts fournis : `airports.csv`
+est identique octet par octet ; `routes.csv` ne diffère que par les fins de ligne.
+Ils contiennent respectivement **85 116 aéroports** et **66 379 routes**.
+Le troisième fichier du jeu, `airlines.csv`, n'est pas utilisé. La date du
+téléchargement initial n'est pas conservée ; la date de version ne la remplace pas.
+
+La seconde source est le **NOAA/NWS Aviation Weather Center**. Sa
+[documentation](https://aviationweather.gov/data/api/#cache) référence le cache
+`metars.cache.csv.gz`, actualisé chaque minute. Le script de collecte le convertit
+en JSON et le restreint aux aéroports retenus. Le JSON fourni conserve
+`fetched_at = 2026-11-30T06:31:28Z` ; ses observations vont de 05:20 à 06:30 UTC
+ce jour-là. Le cache distant est évolutif : c'est le fichier local fourni qui
+permet de reproduire cet instantané.
+
 ## Outils et configuration
 
 - Python 3.11+ ; `python -m pip install -r requirements.txt` pour le prétraitement et la collecte.
 - [Corese GUI 5.0.1](https://github.com/corese-stack/corese-gui/releases/tag/v5.0.1), avec `app/corese-core-4.6.5.jar` et ses dépendances.
   Les essais utilisent son Java compilateur embarqué 25.0.2.
 - Java 21+ et [RMLMapper 8.1.0, JAR complet r380](https://github.com/RMLio/rmlmapper-java/releases/download/v8.1.0/rmlmapper-8.1.0-r380-all.jar) pour régénérer le RDF.
+
+Les versions pandas et NumPy sont figées dans `requirements.txt` pour conserver
+la sérialisation des coordonnées des CSV préparés. Des versions plus récentes
+peuvent écrire des décimales légèrement différentes.
 
 Depuis la racine du dépôt, sous PowerShell :
 

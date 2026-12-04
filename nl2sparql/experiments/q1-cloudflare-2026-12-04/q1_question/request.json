@@ -1,0 +1,11 @@
+{
+  "url": "https://noisy-band-ed0d.othmanegartani.workers.dev/generate",
+  "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "User-Agent": "airport-weather-kg-nl2sparql/1.0"
+  },
+  "body": {
+    "question": "Quelles liaisons relient deux aéroports dont les catégories météorologiques observées sont différentes ? Une ligne par couple orienté départ–arrivée, toutes compagnies confondues. Exiger une catégorie renseignée aux deux extrémités. Retourner les codes ICAO et noms des deux aéroports, leurs catégories et leurs deux dates d'observation."
+  }
+}

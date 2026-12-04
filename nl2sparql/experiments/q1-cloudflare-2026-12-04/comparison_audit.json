@@ -1,0 +1,93 @@
+{
+  "method": "Offline comparison of the saved Corese outputs; no generation, no query execution or query alteration. Align only the two observation-time column names. Compare all cell objects including lexical value, kind and RDF datatype; ignore row and column order.",
+  "column_mapping": {
+    "departureIcao": "departureIcao",
+    "departureName": "departureName",
+    "arrivalIcao": "arrivalIcao",
+    "arrivalName": "arrivalName",
+    "departureCategory": "departureCategory",
+    "arrivalCategory": "arrivalCategory",
+    "departureTime": "departureObservationTime",
+    "arrivalTime": "arrivalObservationTime"
+  },
+  "reference": {
+    "rows": 14563,
+    "distinct_directed_pairs": 14563,
+    "business_duplicates": 0,
+    "unbound_cells": 0,
+    "same_category_rows": 0,
+    "category_pair_counts": {
+      "IFR -> LIFR": 207,
+      "IFR -> MVFR": 555,
+      "IFR -> VFR": 1622,
+      "LIFR -> IFR": 205,
+      "LIFR -> MVFR": 380,
+      "LIFR -> VFR": 1327,
+      "MVFR -> IFR": 554,
+      "MVFR -> LIFR": 380,
+      "MVFR -> VFR": 3196,
+      "VFR -> IFR": 1619,
+      "VFR -> LIFR": 1335,
+      "VFR -> MVFR": 3183
+    }
+  },
+  "generated": {
+    "rows": 14563,
+    "distinct_directed_pairs": 14563,
+    "business_duplicates": 0,
+    "unbound_cells": 0,
+    "same_category_rows": 0,
+    "category_pair_counts": {
+      "IFR -> LIFR": 207,
+      "IFR -> MVFR": 555,
+      "IFR -> VFR": 1622,
+      "LIFR -> IFR": 205,
+      "LIFR -> MVFR": 380,
+      "LIFR -> VFR": 1327,
+      "MVFR -> IFR": 554,
+      "MVFR -> LIFR": 380,
+      "MVFR -> VFR": 3196,
+      "VFR -> IFR": 1619,
+      "VFR -> LIFR": 1335,
+      "VFR -> MVFR": 3183
+    }
+  },
+  "missing_pairs": 0,
+  "extra_pairs": 0,
+  "mismatched_typed_cells_by_column": {
+    "departureIcao": 0,
+    "departureName": 0,
+    "arrivalIcao": 0,
+    "arrivalName": 0,
+    "departureCategory": 0,
+    "arrivalCategory": 0,
+    "departureTime": 0,
+    "arrivalTime": 0
+  },
+  "typed_cells_compared": 116504,
+  "row_order_identical": false,
+  "existing_comparator": {
+    "reference_rows": 14563,
+    "generated_rows": 14563,
+    "same_row_count": true,
+    "column_mapping": {
+      "departureIcao": "departureIcao",
+      "arrivalIcao": "arrivalIcao",
+      "departureName": "departureName",
+      "arrivalName": "arrivalName",
+      "departureCategory": "departureCategory",
+      "arrivalCategory": "arrivalCategory",
+      "departureTime": "departureObservationTime",
+      "arrivalTime": "arrivalObservationTime"
+    },
+    "business_duplicates": 0,
+    "missing_keys": 0,
+    "extra_keys": 0,
+    "mismatched_rows": 0,
+    "requested_sort_correct": true,
+    "mismatch_examples": [],
+    "status": "equivalent_on_snapshot",
+    "scope": "Result equivalence on this fixed snapshot, not proof on all possible datasets"
+  },
+  "scope": "Equivalence on this fixed snapshot, not proof on all possible RDF graphs."
+}

@@ -1,0 +1,7 @@
+{
+  "url": "https://ai-gateway.kilo.ai/api/v1/models",
+  "method": "GET",
+  "authorization_header_sent": false,
+  "at_utc": "2026-12-04T11:54:11.641153+00:00",
+  "status": 200
+}

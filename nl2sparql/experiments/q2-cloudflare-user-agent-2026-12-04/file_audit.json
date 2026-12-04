@@ -1,0 +1,31 @@
+{
+  "existing_files_checked": 150,
+  "modified_existing_files": [
+    "nl2sparql\\cloudflare.py",
+    "nl2sparql\\README.md",
+    "nl2sparql\\TESTS.md",
+    "nl2sparql\\test_cloudflare.py",
+    "nl2sparql\\cloudflare\\README.md"
+  ],
+  "deleted_existing_files": [],
+  "created_files": [
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\evaluation.json",
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\manual_review.json",
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\protocol.json",
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\README.md",
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\q2_question\\corese.log",
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\q2_question\\corese_request.json",
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\q2_question\\corese_result.json",
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\q2_question\\generated.rq",
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\q2_question\\generation.json",
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\q2_question\\llm_response.json",
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\q2_question\\prompt.json",
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\q2_question\\question.json",
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\q2_question\\request.json",
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\q2_question\\worker_response.json",
+    "nl2sparql\\experiments\\q2-cloudflare-user-agent-2026-12-04\\file_audit.json"
+  ],
+  "protected_files_unchanged": true,
+  "scope": "SHA-256 baseline excludes .git, caches, runs, dist; test/run artifacts are kept separately.",
+  "updated_archive": "nl2sparql/dist/airport-weather-kg.zip"
+}

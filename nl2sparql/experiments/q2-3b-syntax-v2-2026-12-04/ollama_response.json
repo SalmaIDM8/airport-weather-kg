@@ -1,0 +1,17 @@
+{
+  "model": "qwen2.5-coder:3b-instruct-q4_K_M",
+  "created_at": "2026-12-04T07:17:15.7418781Z",
+  "message": {
+    "role": "assistant",
+    "content": "```sparql\nPREFIX schema: <https://schema.org/>\nPREFIX ex: <http://example.org/aviation/>\nPREFIX geo: <http://www.w3.org/2003/01/geo/wgs84_pos#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT DISTINCT ?destinationIcao ?destinationName ?weatherCategory ?temperatureCelsius ?windSpeedKnots ?observationTime\nWHERE {\n  ?route a ex:Flight .\n  ?route schema:departureAirport ex:airportType \"large_airport\" .\n  ?route schema:arrivalAirport ?destination .\n  ?route ex:airlineIata ?airlineIata .\n  ?route ex:airlineName ?airlineName .\n  ?route ex:stops 0 .\n  ?observation a sosa:Observation .\n  ?observation ex:observedAtAirport ?destination .\n  ?observation sosa:resultTime ?observationTime .\n  OPTIONAL {\n    ?observation ex:temperatureCelsius ?temperatureCelsius .\n  }\n  OPTIONAL {\n    ?observation ex:windSpeedKnots ?windSpeedKnots .\n  }\n  OPTIONAL {\n    ?observation ex:flightCategory ?weatherCategory .\n  }\n  ?destination a schema:Airport .\n  ?destination schema:icaoCode ?destinationIcao .\n  ?destination schema:name ?destinationName .\n}\nORDER BY ?destinationName\n```"
+  },
+  "done": true,
+  "done_reason": "stop",
+  "total_duration": 64679777700,
+  "load_duration": 5673568500,
+  "prompt_eval_count": 1572,
+  "prompt_eval_cached_count": 0,
+  "prompt_eval_duration": 23173774000,
+  "eval_count": 298,
+  "eval_duration": 35801156000
+}

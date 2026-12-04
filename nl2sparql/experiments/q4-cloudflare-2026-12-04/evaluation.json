@@ -1,0 +1,31 @@
+[
+  {
+    "id": "q4",
+    "variant": "question",
+    "question": "Quelles liaisons aériennes ont au moins un aéroport de départ ou d'arrivée avec des conditions IFR ou LIFR observées ? Une liaison est un couple orienté, toutes compagnies confondues. Compter une unité par extrémité dont la catégorie connue est IFR ou LIFR. Garder les scores 1 ou 2, trier par score décroissant puis distance décroissante. Retourner ICAO et noms des deux aéroports, les deux catégories disponibles, score et distance en km. Ne pas interpréter une catégorie manquante comme favorable.",
+    "comparison": {
+      "reference_rows": 9362,
+      "generated_rows": 16793,
+      "same_row_count": false,
+      "column_mapping": {
+        "departureIcao": "departureIcao",
+        "arrivalIcao": "arrivalIcao",
+        "departureName": "departureName",
+        "arrivalName": "arrivalName",
+        "departureCategory": "departureCategory",
+        "arrivalCategory": "arrivalCategory",
+        "distanceKm": "distanceKm",
+        "score": "score"
+      },
+      "business_duplicates": 7431,
+      "missing_keys": 0,
+      "extra_keys": 0,
+      "mismatched_rows": 0,
+      "requested_sort_correct": true,
+      "mismatch_examples": [],
+      "status": "semantic_mismatch",
+      "scope": "Result equivalence on this fixed snapshot, not proof on all possible datasets"
+    },
+    "outcome": "semantic_error"
+  }
+]

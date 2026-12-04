@@ -1,0 +1,28 @@
+{
+  "status": 429,
+  "elapsed_seconds": 0.4585905075073242,
+  "headers": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "92",
+    "Connection": "close",
+    "date": "Fri, 04 Dec 2026 07:58:49 GMT",
+    "inference-id": "22fd550d6bcf895c788064302cadef22",
+    "ratelimit-limit": "1",
+    "ratelimit-remaining": "0",
+    "ratelimit-reset": "2390471",
+    "x-ratelimit-remaining-year": "0",
+    "x-ratelimit-limit-year": "1",
+    "retry-after": "2390471",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "ratelimit-limit,ratelimit-remaining,ratelimit-reset,retry-after",
+    "x-kong-response-latency": "3",
+    "server": "kong/3.9.5",
+    "x-kong-request-id": "7a7aea20e9b4ee14243a402171428119",
+    "X-Kong-Upstream-Latency": "17",
+    "X-Kong-Proxy-Latency": "1",
+    "Via": "1.1 kong/3.9.5"
+  },
+  "model": null,
+  "choices": [],
+  "error": "API rate limit exceeded"
+}

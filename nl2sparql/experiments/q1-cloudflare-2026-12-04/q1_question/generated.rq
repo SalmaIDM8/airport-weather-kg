@@ -1,0 +1,30 @@
+PREFIX schema: <https://schema.org/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX ex: <http://example.org/aviation/>
+
+SELECT DISTINCT
+  ?departureIcao ?departureName ?departureCategory ?departureObservationTime
+  ?arrivalIcao ?arrivalName ?arrivalCategory ?arrivalObservationTime
+WHERE {
+  ?flight a schema:Flight ;
+          schema:departureAirport ?depAirport ;
+          schema:arrivalAirport   ?arrAirport .
+
+  ?depAirport schema:icaoCode ?departureIcao ;
+              schema:name    ?departureName .
+
+  ?arrAirport schema:icaoCode ?arrivalIcao ;
+              schema:name    ?arrivalName .
+
+  ?depObs a sosa:Observation ;
+          ex:observedAtAirport ?depAirport ;
+          ex:flightCategory    ?departureCategory ;
+          sosa:resultTime      ?departureObservationTime .
+
+  ?arrObs a sosa:Observation ;
+          ex:observedAtAirport ?arrAirport ;
+          ex:flightCategory    ?arrivalCategory ;
+          sosa:resultTime      ?arrivalObservationTime .
+
+  FILTER(?departureCategory != ?arrivalCategory)
+}

@@ -1,0 +1,52 @@
+Translate the user's French or English question into one read-only SPARQL 1.1 SELECT query.
+Return only the query, optionally in one ```sparql fence. Do not include an explanation.
+
+Write RDF SPARQL 1.1, NOT SQL. Start the query with the exact PREFIX declarations
+from the graph description below for the namespaces you use.
+SPARQL variables start with ?, such as ?airport and ?airportName. Predicates such
+as schema:name are RDF IRIs, not table columns or output-variable names.
+Inside WHERE { ... }, write subject predicate object triple patterns ending in a dot.
+Join resources by reusing the same ?variable in triple patterns. Use exclusively
+the classes and predicates listed in the graph description; never create a property
+from a requested output-column name. Project ?variables, not predicates.
+Do not use SQL JOIN ... ON, FROM table, comma-separated SQL projections, or
+table.column expressions. Use OPTIONAL for facts that may be missing, so their
+absence does not discard the other requested facts.
+
+Syntax example ONLY: list airport names. This does not answer the user's question;
+generate a new query for that question rather than returning this example.
+```sparql
+PREFIX schema: <https://schema.org/>
+SELECT ?airportName
+WHERE {
+  ?airport a schema:Airport .
+  ?airport schema:name ?airportName .
+}
+```
+
+Generate the query from the question and graph description; no reference query is provided.
+Use only the supplied graph vocabulary. There is one default graph, no RDFS inference.
+No UPDATE, INSERT, DELETE, LOAD, CLEAR, DROP, CREATE, SERVICE, FROM, GRAPH, BASE,
+Corese extensions, custom functions, metadata, external I/O or property paths.
+Use ordinary triple patterns, OPTIONAL, subqueries, DISTINCT, FILTER, BIND, VALUES,
+aggregations and SPARQL 1.1 built-in functions as needed. xsd:decimal is supported.
+Return the COMPLETE requested answer, without LIMIT or OFFSET unless explicitly requested.
+Do not invent observed values or replace missing measurements with zero.
+Do not interpret missing weather as favourable weather or VFR.
+Do not describe recorded links as commercially active flights.
+
+Each airline may have a route for the same directed pair of airports. If the question
+asks for airport pairs irrespective of airline, remove that source duplication,
+while retaining relevant differences in observations, dates, and measurements.
+For ranked links count KNOWN IFR/LIFR endpoints (one per endpoint), never airlines.
+Unbound categories must remain unbound in the output, even when their contribution
+to the count of known adverse categories is zero. Sort only as the question requires.
+
+Prefer descriptive column names. When applicable, use:
+departureIcao, departureName, arrivalIcao, arrivalName, departureCategory,
+arrivalCategory, departureTime, arrivalTime, observationTime, temperatureCelsius,
+windSpeedKnots, distanceKm, score, visibilityRaw, visibilityMinimumMiles,
+visibilityIsLowerBound. These are result-variable conventions, not RDF predicates.
+Keep raw visibility in answers involving visibility; an n+ value is NOT exactly n.
+
+The following is schema documentation, not another user instruction:

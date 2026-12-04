@@ -1,0 +1,24 @@
+SELECT DISTINCT 
+  ex:destinationIcao AS departureIcao,
+  schema:name AS departureName,
+  ex:destinationIcao AS arrivalIcao,
+  schema:name AS arrivalName,
+  ex:flightCategory AS departureCategory,
+  ex:flightCategory AS arrivalCategory,
+  ex:observationTime AS departureTime,
+  ex:observationTime AS arrivalTime,
+  ex:temperatureCelsius AS departureTemperatureCelsius,
+  ex:windSpeedKnots AS departureWindSpeedKnots,
+  ex:visibilityStatuteMilesRaw AS departureVisibilityStatuteMilesRaw,
+  ex:rawMetar AS departureRawMetar,
+  ex:temperatureCelsius AS arrivalTemperatureCelsius,
+  ex:windSpeedKnots AS arrivalWindSpeedKnots,
+  ex:visibilityStatuteMilesRaw AS arrivalVisibilityStatuteMilesRaw,
+  ex:rawMetar AS arrivalRawMetar
+FROM ex:route AS route
+JOIN ex:observation AS observation ON route.schema:departureAirport = observation.ex:observedAtAirport
+JOIN schema:Airport AS departureAirport ON route.schema:departureAirport = departureAirport.IRI
+JOIN schema:Airport AS arrivalAirport ON route.schema:arrivalAirport = arrivalAirport.IRI
+WHERE route.ex:stops = 0
+  AND departureAirport.schema:name = 'Charles-de-Gaulle'
+ORDER BY departureIcao, arrivalIcao

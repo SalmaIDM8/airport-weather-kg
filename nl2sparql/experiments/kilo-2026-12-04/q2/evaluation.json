@@ -1,0 +1,22 @@
+{
+  "status": "not_generated",
+  "reference_executed": false,
+  "generated_query_executed": false,
+  "row_count": null,
+  "reason": {
+    "case": "q2",
+    "folder": "q2",
+    "requested_model": "recursive/flint-v1.1:free",
+    "http_status": 200,
+    "elapsed_seconds": 171.7791769504547,
+    "status": "incomplete",
+    "authorization_header_sent": false,
+    "final_query_generated": false,
+    "corese_execution": false,
+    "finish_reason": "length",
+    "reported_completion_tokens": 4096,
+    "reported_reasoning_tokens": 4873,
+    "reported_cost": 0,
+    "metrics_inconsistent_reasoning_exceeds_total_completion": true
+  }
+}

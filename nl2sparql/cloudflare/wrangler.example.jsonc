@@ -1,0 +1,15 @@
+{
+  // Optional owner-side deployment configuration. Nothing is deployed by Python.
+  "name": "airport-weather-nl2sparql",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-04",
+  "ai": { "binding": "AI" },
+  "ratelimits": [
+    {
+      "name": "GENERATION_LIMITER",
+      // Choose a namespace unused by your other account-level rate limit bindings.
+      "namespace_id": "1001",
+      "simple": { "limit": 5, "period": 60 }
+    }
+  ]
+}

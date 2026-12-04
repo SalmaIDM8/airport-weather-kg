@@ -1,6 +1,6 @@
 # Requêtes de compétence de référence — 4 décembre 2026
 
-Les quatre requêtes ont été compilées et exécutées par **Corese 4.6.5**, avec le Java 25.0.2 embarqué dans l'installation Corese GUI 5.0.1. Les trois Turtle actuels sont chargés ensemble dans un unique graphe par défaut explicite, sans inférence RDFS : **517 909 triplets**, 4 662 aéroports, 63 850 routes et 2 746 observations.
+Le rendu comporte exactement **trois competency questions officielles : Q2, Q4 et Q6**. Q1 reste un complément historique, avec sa référence et son expérience LLM conservées. Les références ont été compilées et exécutées par **Corese 4.6.5**, avec le Java 25.0.2 embarqué dans l'installation Corese GUI 5.0.1. Les trois Turtle sont chargés dans un unique graphe par défaut explicite, sans inférence RDFS : **517 909 triplets**, 4 662 aéroports, 63 850 routes et 2 746 observations.
 
 Aucune requête ne contient de `LIMIT`. Les résultats complets sont exportés en JSON. Le contrôle indépendant compare **toutes les lignes et toutes les cellules** aux CSV préparés et au JSON météo, et vérifie les colonnes, l'unicité métier, les valeurs absentes et l'ordre des résultats.
 
@@ -8,16 +8,17 @@ Aucune requête ne contient de `LIMIT`. Les résultats complets sont exportés e
 
 | Requête | Unité | Lignes Corese | Référence / contrôle indépendant | Doublons métier |
 | --- | --- | ---: | --- | ---: |
-| `q1.rq` | Couple orienté départ–arrivée | **14 563** | Conforme à l'audit et aux sources | 0 |
 | `q2.rq` | Destination distincte depuis LFPG, sans escale | **236** | Conforme ; **222** avec observation | 0 |
 | `q4.rq` | Couple orienté avec au moins une catégorie IFR/LIFR connue | **9 362** | Nouvelle référence, identique au calcul indépendant | 0 |
 | `q6.rq` | Couple orienté satisfaisant les critères, visibilité exacte ou borne inférieure admissible | **8 703** | Conforme à l'audit incluant les suffixes et aux sources | 0 |
 
 Aucune paire manquante ou supplémentaire, aucune cellule différente et aucun écart de colonnes n'ont été détectés par la comparaison complète.
 
+La référence complémentaire `q1.rq` avait également retourné **14 563 paires** conformes. Elle n'est plus exécutée par défaut. Les expériences LLM sont distinctes de ces références : Q2 et Q6 sont conformes après revue d'alias ; Q4 conserve **16 793 lignes pour 9 362 paires**, soit **7 431 lignes excédentaires**. Voir le [rapport expérimental](../nl2sparql/EVALUATION.md).
+
 Les prédicats utilisés ont été vérifiés dans les trois mappings et les Turtle existants : `schema:departureAirport`, `schema:arrivalAirport`, `schema:icaoCode`, `schema:name`, `ex:stops`, `ex:distanceKm`, `ex:observedAtAirport`, `ex:flightCategory`, `ex:temperatureCelsius`, `ex:windSpeedKnots`, `ex:visibilityStatuteMilesRaw` et `sosa:resultTime`. Les jointures reposent sur les IRI ICAO partagées.
 
-## Q1 — Catégories différentes aux deux extrémités
+## Q1 — Complément historique, hors des trois questions officielles
 
 La sous-requête déduplique les couples d'aéroports avant la jointure météo. Le `SELECT DISTINCT` final conserve les catégories et les deux dates, ainsi que les codes et noms : il ne choisit pas arbitrairement une observation avec `SAMPLE` ou `MAX`.
 
@@ -129,18 +130,27 @@ python -B queries/verify.py --corese-home "C:\chemin\vers\Corese GUI"
 
 Le script utilise uniquement la bibliothèque standard Python et les JAR/Java déjà présents. Il ne lance pas `validation/run-corese.ps1`, car ce dernier remplacerait `validation/report.json` et afficherait tous les résultats. Les paramètres de chargement Corese déjà validés sont repris dans `RunQueries.java` ; **aucun fichier de validation existant n'est modifié**.
 
-Le chargement est réalisé une seule fois pour les quatre requêtes. Les fichiers suivants sont régénérés uniquement sous `queries/results/` :
+Le chargement est réalisé une seule fois pour les trois références officielles. Pour inclure Q1 explicitement : `python -B queries/verify.py --include-q1`. Les fichiers suivants sont régénérés uniquement sous `queries/results/` :
 
-- `q1.json`, `q2.json`, `q4.json`, `q6.json` : résultats complets, colonnes, datatypes, temps et empreinte de la requête.
+- `q2.json`, `q4.json`, `q6.json` : résultats complets, colonnes, datatypes, temps et empreinte de la requête ; `q1.json` uniquement avec `--include-q1`.
 - `run.json` : moteur, volumes RDF, empreintes des trois Turtle, durée de chargement et contrôle des distances.
 - `verification.json` : comparaison exhaustive, effectifs, valeurs absentes, exemples, scores Q4, répartition des visibilités Q6 et résultats des 26 cas de test.
 - `visibility_cases.json` : entrées locales, requête reprenant le bloc de visibilité Q6 et résultats réellement retenus par Corese.
 
 Ces exports locaux sont ignorés par `queries/.gitignore`. Aucun résultat de référence n'est tronqué. Les exports utilisent des chaînes lexicales pour les valeurs RDF et `null` pour les variables non liées ; la comparaison indépendante normalise les valeurs numériques avec `Decimal`.
 
+`run.json` et `verification.json` indiquent les questions incluses dans le passage. Un éventuel ancien `q1.json` n'est ni supprimé ni réécrit par le passage officiel et ne doit pas être pris pour un résultat de ce passage.
+
+Lors de l'harmonisation, le contrôle a été réellement relancé avec
+`python -B queries/verify.py --results-dir queries/results/harmonisation-2026-12-04`
+pour préserver tous les anciens exports. Q2/Q4/Q6 : **236 / 9 362 / 8 703 lignes**,
+aucun doublon, aucune paire ou cellule différente ; **26 cas de visibilité passent**,
+et les 28 fichiers contrôlés par ce script restent inchangés. Chargement :
+17,997 s ; requêtes : 0,574 / 10,299 / 0,879 s. Ces durées sont celles de ce passage.
+
 ## Performances observées
 
-Mesures d'une exécution sur cette machine, sans garantie de répétabilité des durées :
+Mesures historiques d'une exécution incluant Q1, sans garantie de répétabilité des durées :
 
 | Opération | Durée |
 | --- | ---: |
@@ -156,7 +166,7 @@ Q4 est sensiblement plus lente sur ce passage. Aucun timeout ni échec d'exécut
 
 Les observations appartiennent à l'instantané du **30 novembre 2026** ; les liaisons ne sont pas prouvées commercialement actives. Q1 n'impose pas de simultanéité supplémentaire entre les deux observations. Les deux sens d'une liaison restent distincts.
 
-Fichiers créés :
+Inventaire historique des fichiers créés (les exports restent locaux) :
 
 ```text
 queries/.gitignore
@@ -176,4 +186,6 @@ queries/results/verification.json
 queries/results/visibility_cases.json
 ```
 
-Lors de la finalisation de Q6, **28 fichiers protégés** ont les mêmes empreintes avant et après l'exécution : données, mappings, Turtle, scripts de prétraitement, validation, README, requirements, `.gitignore` racine et requêtes Q1/Q2/Q4. Seuls `q6.rq`, les vérifications `RunQueries.java` / `verify.py` et ce document ont été adaptés ; les exports locaux ont été régénérés et `visibility_cases.json` a été ajouté. Branche conservée : `feature/sparql-queries`. Aucune installation, aucun téléchargement, aucun ajout à l'index, commit ou push. Aucun prototype LLM n'est commencé.
+Historique : lors de la finalisation antérieure de Q6, **28 fichiers protégés** étaient inchangés ; `q6.rq`, les vérifications et ce document avaient alors été adaptés. Cette mention décrit cette ancienne phase, pas l'harmonisation actuelle. Depuis, le prototype LLM et ses expériences réelles sont documentés dans [nl2sparql](../nl2sparql/README.md).
+
+Lors de l'harmonisation finale, les références Q1/Q2/Q4/Q6 restent strictement inchangées. Seuls le périmètre par défaut des lanceurs et la documentation sont adaptés : Q2/Q4/Q6 officielles, Q1 facultative. Aucun ajout à l'index, commit, push ni changement de branche.

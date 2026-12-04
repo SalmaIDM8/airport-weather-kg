@@ -9,12 +9,11 @@
 # Java compilation and locally downloaded tools (Corese / RMLMapper)
 /.java-build/
 /bin/
-/target/
-/build/
+target/
+build/
 *.class
 *.jar
-hs_err_pid*.log
-replay_pid*.log
+.gradle/
 
 # Python environments and caches
 .venv/
@@ -25,6 +24,30 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# JavaScript dependencies, caches, coverage and local Worker state
+node_modules/
+.npm/
+.parcel-cache/
+.turbo/
+.nyc_output/
+coverage/
+.wrangler/
+
+# Local LLM weights and generated submission archives (not source/configuration)
+*.gguf
+*.ggml
+*.safetensors
+*.onnx
+*.pt
+*.pth
+**/.ollama/models/blobs/
+*.zip
 
 # Local configuration and credentials; keep sanitized examples shareable
 .env
@@ -32,6 +55,10 @@ __pycache__/
 !.env.example
 !.env.sample
 /.aws/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+!.dev.vars.sample
 
 # Generated validation report includes local absolute paths
 /validation/report.json
@@ -39,8 +66,24 @@ __pycache__/
 # Logs, temporary files and operating-system metadata
 *.log
 *.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.pid
+*.pid.lock
 *.swp
+*.swo
 *~
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Scoped rules already live in nl2sparql/.gitignore (runs/, dist/) and
+# queries/.gitignore (results/); do not duplicate them or ignore experiments/.
+# Keep selected experiment queries, raw responses, comparisons and metadata.
+# Full selected Corese results support regression tests (Q2/Q4/Q6) and the
+# archived Q1 audit. Small historical failures document the method/provider
+# limits; unlike temporary runs, these selected records are deliverable evidence.
+# Keep data/, mappings/, output/*.ttl, references, prompts, tests, docs and
+# Cloudflare source/configuration visible; do not blanket-ignore JSON or output/.

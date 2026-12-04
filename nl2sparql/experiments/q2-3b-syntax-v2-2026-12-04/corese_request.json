@@ -1,0 +1,14 @@
+{
+  "jobs": [
+    {
+      "name": "reference",
+      "query": "# Q2: change the single VALUES parameter to select another departure airport.\n# All destinations are retained, including those without a weather observation.\nPREFIX schema: <https://schema.org/>\nPREFIX sosa: <http://www.w3.org/ns/sosa/>\nPREFIX ex: <http://example.org/aviation/>\n\nSELECT DISTINCT ?arrivalIcao ?arrivalName ?arrivalCategory\n                ?temperatureCelsius ?windSpeedKnots ?observationTime\nWHERE {\n  VALUES ?departureIcao { \"LFPG\" }\n  ?departure a schema:Airport ; schema:icaoCode ?departureIcao .\n  ?route a schema:Flight ;\n         schema:departureAirport ?departure ;\n         schema:arrivalAirport ?arrival ;\n         ex:stops 0 .\n  ?arrival a schema:Airport ; schema:icaoCode ?arrivalIcao ; schema:name ?arrivalName .\n  OPTIONAL {\n    ?observation a sosa:Observation ; ex:observedAtAirport ?arrival .\n    OPTIONAL { ?observation ex:flightCategory ?arrivalCategory . }\n    OPTIONAL { ?observation ex:temperatureCelsius ?temperatureCelsius . }\n    OPTIONAL { ?observation ex:windSpeedKnots ?windSpeedKnots . }\n    OPTIONAL { ?observation sosa:resultTime ?observationTime . }\n  }\n}\nORDER BY ?arrivalIcao ?observationTime\n"
+    },
+    {
+      "name": "generated",
+      "query": "PREFIX schema: <https://schema.org/>\nPREFIX ex: <http://example.org/aviation/>\nPREFIX geo: <http://www.w3.org/2003/01/geo/wgs84_pos#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT DISTINCT ?destinationIcao ?destinationName ?weatherCategory ?temperatureCelsius ?windSpeedKnots ?observationTime\nWHERE {\n  ?route a ex:Flight .\n  ?route schema:departureAirport ex:airportType \"large_airport\" .\n  ?route schema:arrivalAirport ?destination .\n  ?route ex:airlineIata ?airlineIata .\n  ?route ex:airlineName ?airlineName .\n  ?route ex:stops 0 .\n  ?observation a sosa:Observation .\n  ?observation ex:observedAtAirport ?destination .\n  ?observation sosa:resultTime ?observationTime .\n  OPTIONAL {\n    ?observation ex:temperatureCelsius ?temperatureCelsius .\n  }\n  OPTIONAL {\n    ?observation ex:windSpeedKnots ?windSpeedKnots .\n  }\n  OPTIONAL {\n    ?observation ex:flightCategory ?weatherCategory .\n  }\n  ?destination a schema:Airport .\n  ?destination schema:icaoCode ?destinationIcao .\n  ?destination schema:name ?destinationName .\n}\nORDER BY ?destinationName"
+    }
+  ],
+  "execute": true,
+  "max_rows": 20000
+}

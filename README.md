@@ -1,11 +1,37 @@
 # airport-weather-kg
 
+## Rendu universitaire : trois competency questions officielles
+
+Les numéros sont conservés : **Q2, Q4 et Q6**. Les trois sources sont intégrées
+en RDF par RMLMapper, puis interrogées ensemble dans Corese. Les données météo
+sont l'instantané du 30 novembre 2026 ; les routes sont des liaisons enregistrées,
+sans preuve d'activité commerciale actuelle.
+
+| Question | Référence vérifiée | Résultat sur l'instantané |
+|---|---|---:|
+| Q2 — Destinations sans escale depuis LFPG, avec météo facultative | [q2.rq](queries/q2.rq) | 236 destinations, dont 222 avec météo |
+| Q4 — Liaisons orientées avec 1 ou 2 extrémités IFR/LIFR, dédupliquées et classées | [q4.rq](queries/q4.rq) | 9 362 paires : 919 de score 2 et 8 443 de score 1 |
+| Q6 — Sans escale, distance < 1 000 km, vent < 15 kt, visibilité garantie >= 5 statute miles | [q6.rq](queries/q6.rq) | 8 703 paires |
+
+[Vérification indépendante des références](queries/RESULTATS.md) :
+`python -B queries/verify.py` exécute uniquement ces trois questions par défaut.
+Q1 et sa requête restent conservées comme complément historique, hors rendu
+des trois questions officielles ; `--include-q1` permet de la vérifier séparément.
+
+Le [prototype NL → SPARQL](nl2sparql/README.md) utilise le profil Cloudflare
+Workers AI / GPT-OSS 120B pour le parcours documenté, sans compte ni clé côté
+utilisateur du Worker déjà déployé. L'ancien backend Ollama est conservé.
+Les [résultats expérimentaux et réserves sur le prompt](nl2sparql/EVALUATION.md)
+distinguent les succès après revue d'alias (Q2 et Q6) de l'échec réel de Q4
+(16 793 lignes pour 9 362 paires). L'expérience Q1 reste archivée ; aucune
+requête générée n'a été réparée pour améliorer ces résultats.
+
 ## Airport & Route Data Preprocessing
 
 The raw Kaggle dataset (`Global Flights, Airports & Airlines`) is preprocessed offline via `scripts/preprocess_airports.py` to produce clean, RML-ready files in `data/airports/`:
 
 - **Scope & Filtering:** Restricted `airports.csv` to `large_airport` and `medium_airport` entries with valid 4-character ICAO codes (required to join with METAR weather observations).
-- **Redundancy Removal:** Dropped the standalone `airlines.csv` table, keeping airline details (`airline_iata`, `airline_name`) only where tied to an active route in `routes.csv`, and removed unused metadata columns.
+- **Redundancy Removal:** Dropped the standalone `airlines.csv` table, keeping airline details (`airline_iata`, `airline_name`) only where tied to a recorded route in `routes.csv`, and removed unused metadata columns.
 - **Identifier Harmonization:** Standardized airport codes to uppercase and mapped route endpoints from IATA (`src_iata`, `dst_iata`) to ICAO (`src_icao`, `dst_icao`) so all graph entities share a consistent ICAO-based IRI strategy.
 - **Integrity & Deduplication:** Removed routes referencing filtered-out/missing airports, dropped self-loops and duplicates, and generated a unique `route_id` for each route.
 

@@ -1,0 +1,12 @@
+{
+  "endpoint": "https://ai-gateway.kilo.ai/api/v1/chat/completions",
+  "requested_model": "recursive/flint-v1.1:free",
+  "authorization_header_sent": false,
+  "started_at_utc": "2026-12-04T12:15:48.213556+00:00",
+  "status": "transport_error",
+  "prompt_sha256": "de8018803dd5dafa6ecb00b2cbd152259120da3973d4eb8bb06a18e1c793d229",
+  "timeout_seconds": 1800,
+  "automatic_retry": false,
+  "error": "TimeoutError: The read operation timed out",
+  "elapsed_seconds": 1801.1089999999385
+}

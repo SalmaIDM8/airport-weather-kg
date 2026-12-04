@@ -1,0 +1,23 @@
+[
+  {
+    "id": "q2",
+    "question": "Depuis Charles-de-Gaulle (LFPG), quelles destinations sont reliées par une liaison enregistrée sans escale, et quelles conditions météo ont été observées à destination ? Une ligne par destination distincte indépendamment de la compagnie. Conserver les destinations sans météo. Retourner ICAO et nom de destination, catégorie météo, température, vent et date d'observation lorsqu'ils sont disponibles.",
+    "paraphrase": "List distinct recorded nonstop destinations from LFPG with destination ICAO code and name and, when available, category, temperature, wind and observation time. Keep destinations even when no weather observation is available.",
+    "reference": "queries/q2.rq",
+    "column_mapping": {}
+  },
+  {
+    "id": "q4",
+    "question": "Quelles liaisons aériennes ont au moins un aéroport de départ ou d'arrivée avec des conditions IFR ou LIFR observées ? Une liaison est un couple orienté, toutes compagnies confondues. Compter une unité par extrémité dont la catégorie connue est IFR ou LIFR. Garder les scores 1 ou 2, trier par score décroissant puis distance décroissante. Retourner ICAO et noms des deux aéroports, les deux catégories disponibles, score et distance en km. Ne pas interpréter une catégorie manquante comme favorable.",
+    "paraphrase": "Rank directed airport links with at least one endpoint observed as IFR or LIFR, regardless of airline. Score one per endpoint with a known IFR/LIFR category; retain scores 1 or 2. Sort by descending score then descending distance. Show both airport ICAO codes and names, available endpoint categories, score and distance. Missing weather is unknown.",
+    "reference": "queries/q4.rq",
+    "column_mapping": {}
+  },
+  {
+    "id": "q6",
+    "question": "Quelles liaisons sans escale de moins de 1 000 km arrivent à un aéroport où le vent observé est strictement inférieur à 15 nœuds et la visibilité atteint au moins 5 miles terrestres ? Une ligne par couple orienté, toutes compagnies confondues. Retourner codes ICAO et noms des deux aéroports, distance, vent, visibilité originale et date d'observation. Un suffixe + est une borne inférieure : n+ satisfait le seuil uniquement si n >= 5. Exclure les mesures absentes ou les formats inconnus, sans les remplacer par zéro.",
+    "paraphrase": "Find distinct directed nonstop airport links shorter than 1000 km whose destination has observed wind below 15 knots and visibility of at least 5 statute miles. Return both ICAO codes and names, distance, wind, original visibility and observation time. n+ is a lower bound and qualifies only if n >= 5; exclude missing or unrecognised measurements.",
+    "reference": "queries/q6.rq",
+    "column_mapping": {}
+  }
+]

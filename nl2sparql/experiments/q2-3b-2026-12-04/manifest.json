@@ -1,0 +1,68 @@
+{
+  "status": "real_generation_rejected_by_sparql_parser",
+  "command": "python -B -m nl2sparql evaluate --only q2",
+  "local_source_run": "nl2sparql/runs/20261204T070826Z_evaluate_64d75a",
+  "model": "qwen2.5-coder:3b-instruct-q4_K_M",
+  "digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+  "ollama_version": "0.40.19",
+  "configuration": {
+    "ollama_url": "http://127.0.0.1:11434",
+    "model": "qwen2.5-coder:3b-instruct-q4_K_M",
+    "model_digest_prefix": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 2048,
+      "num_batch": 128,
+      "num_thread": 6,
+      "num_gpu": 0
+    },
+    "minimum_available_gib": 3.0,
+    "generation_timeout_seconds": 900,
+    "corese_home": "",
+    "java_executable": "",
+    "corese_timeout_seconds": 120,
+    "java_heap": "1536m",
+    "max_rows": 20000,
+    "display_rows": 10
+  },
+  "initial_available_gib": 3.2851333618164062,
+  "available_gib_before_call": 3.296466827392578,
+  "required_available_gib": 3.0,
+  "live_llm_calls": 1,
+  "other_competency_questions_run": [],
+  "reference_queries_sent_to_model": false,
+  "automatic_repair": false,
+  "regeneration": false,
+  "raw_reply_has_markdown_fence": true,
+  "query_matches_existing_extraction": true,
+  "generation_total_seconds": 56.5949659,
+  "input_tokens": 1328,
+  "output_tokens": 296,
+  "triples": 517909,
+  "reference": {
+    "status": "ok",
+    "rows": 236,
+    "distinct_destinations": 236,
+    "with_weather_by_observation_time": 222,
+    "without_weather_by_observation_time": 14,
+    "with_temperature": 220
+  },
+  "generated": {
+    "status": "rejected",
+    "executed": false,
+    "rows": null,
+    "error": "fr.inria.corese.core.sparql.triple.javacc1.JavaccParseException: Encountered \" <QNAME> \"ex:destinationIcao \"\" at line 2, column 3.\r\nWas expecting one of:\r\n    <VAR1> ...\r\n    <VAR2> ...\r\n    \"from\" ...\r\n    \"where\" ...\r\n    \"sorted\" ...\r\n    \"(\" ...\r\n    \"{\" ...\r\n    \"*\" ...\r\n    <VAR3> ...\r\n    "
+  },
+  "copied_files_sha256": {
+    "question.json": "dda3e826a9abe3fe9014997b9bd59a83b8b6a3d9d4245f388c9a8a4d53931986",
+    "prompt.json": "dadfef24b19f1ac7b8839084cca4b035af8e3645fe29424f06bf13faccb32ed9",
+    "ollama_response.json": "8eef44c9187eb3f55f1a890821c6fa2c2aef79ce6a97048394c28732f2e83855",
+    "generated.rq": "9a2548fe22a9d22dd9d5662af901df803672553ef187386240e2c0585599f9a4",
+    "generation.json": "112042795872c1f3a5164594be68ced90d148c18d9555c990c646738941a5bd6",
+    "corese_request.json": "bf8d1f84859fd939d3e03ba5b6aade1f41d2eadc80b7b68f841299120831b011",
+    "corese_result.json": "a0b2ea57098ddfb60906f22297c21320bb92324256d1dc8340ecfbf2c705e3d8",
+    "evaluation.json": "dcb4359254d7aec00b395c32876e3c952a33a7b258d3e1c6f9980792127962f2"
+  }
+}

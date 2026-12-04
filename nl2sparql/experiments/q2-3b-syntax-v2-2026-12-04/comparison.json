@@ -1,0 +1,46 @@
+{
+  "first_experiment": "nl2sparql/experiments/q2-3b-2026-12-04",
+  "second_experiment": "nl2sparql/experiments/q2-3b-syntax-v2-2026-12-04",
+  "same_model": true,
+  "same_digest": true,
+  "same_options": true,
+  "same_user_question": true,
+  "same_keep_alive": true,
+  "changed_input": "system message only; schema documentation preserved",
+  "first": {
+    "input_tokens": 1328,
+    "output_tokens": 296,
+    "seconds": 56.5949659,
+    "syntax_valid": false,
+    "generated_query_executed": false,
+    "error_line": 2,
+    "sql_join_on": true,
+    "sql_from_table": true
+  },
+  "second": {
+    "input_tokens": 1572,
+    "output_tokens": 298,
+    "seconds": 64.6797777,
+    "syntax_valid": false,
+    "generated_query_executed": false,
+    "error_line": 9,
+    "sql_join_on": false,
+    "sql_from_table": false,
+    "uses_sparql_variables_and_where_block": true,
+    "weather_link_targets_destination": true,
+    "independent_optional_weather_fields": true,
+    "observed_issues": [
+      "Four terms in departure-airport pattern",
+      "Uses ex:Flight instead of schema:Flight",
+      "Uses sosa without a PREFIX declaration",
+      "No LFPG restriction",
+      "Mandatory observation pattern would not retain destinations without weather if the other errors were corrected"
+    ]
+  },
+  "reference": {
+    "destinations": 236,
+    "with_weather": 222,
+    "without_weather": 14
+  },
+  "scope": "One generation per prompt on Q2 only. Textual changes are observed; their individual causal effects and general accuracy are not established."
+}

@@ -1,0 +1,149 @@
+{
+  "method": "Offline audit of saved original Corese results. Compare every generated row with the matching reference pair, including all typed cells. Distinct-pair counts are diagnostic only; original rows and query are not changed.",
+  "reference": {
+    "rows": 9362,
+    "distinct_directed_pairs": 9362,
+    "excess_business_duplicate_rows": 0,
+    "row_counts_by_score": {
+      "1": 8443,
+      "2": 919
+    },
+    "pair_counts_by_score": {
+      "1": 8443,
+      "2": 919
+    },
+    "unbound_cells_by_column": {
+      "departureIcao": 0,
+      "departureName": 0,
+      "arrivalIcao": 0,
+      "arrivalName": 0,
+      "departureCategory": 329,
+      "arrivalCategory": 342,
+      "score": 0,
+      "distanceKm": 0
+    },
+    "rank_order_correct": true,
+    "invalid_scores": 0
+  },
+  "generated": {
+    "rows": 16793,
+    "distinct_directed_pairs": 9362,
+    "excess_business_duplicate_rows": 7431,
+    "row_counts_by_score": {
+      "1": 15082,
+      "2": 1711
+    },
+    "pair_counts_by_score": {
+      "1": 8443,
+      "2": 919
+    },
+    "unbound_cells_by_column": {
+      "departureIcao": 0,
+      "departureName": 0,
+      "arrivalIcao": 0,
+      "arrivalName": 0,
+      "departureCategory": 577,
+      "arrivalCategory": 592,
+      "score": 0,
+      "distanceKm": 0
+    },
+    "rank_order_correct": true,
+    "invalid_scores": 0
+  },
+  "missing_pairs": 0,
+  "extra_pairs": 0,
+  "typed_cells_compared": 134344,
+  "mismatched_typed_cells_by_column": {
+    "departureIcao": 0,
+    "departureName": 0,
+    "arrivalIcao": 0,
+    "arrivalName": 0,
+    "departureCategory": 0,
+    "arrivalCategory": 0,
+    "score": 0,
+    "distanceKm": 0
+  },
+  "pairs_with_multiple_rows": 4271,
+  "duplicate_pair_examples": [
+    {
+      "pair": [
+        "KJFK",
+        "LFPG"
+      ],
+      "rows": 11
+    },
+    {
+      "pair": [
+        "LFPG",
+        "KJFK"
+      ],
+      "rows": 11
+    },
+    {
+      "pair": [
+        "KORD",
+        "LFPG"
+      ],
+      "rows": 10
+    },
+    {
+      "pair": [
+        "LFPG",
+        "KORD"
+      ],
+      "rows": 10
+    },
+    {
+      "pair": [
+        "ZLXY",
+        "ZUCK"
+      ],
+      "rows": 10
+    }
+  ],
+  "unknown_categories": {
+    "departure": {
+      "unique_pairs_with_unbound_category": 329,
+      "unique_pairs_without_source_observation": 318,
+      "unique_pairs_with_source_observation_but_no_category": 11
+    },
+    "arrival": {
+      "unique_pairs_with_unbound_category": 342,
+      "unique_pairs_without_source_observation": 330,
+      "unique_pairs_with_source_observation_but_no_category": 12
+    }
+  },
+  "independent_prepared_CSV_JSON_checks": {
+    "qualifying_route_rows": 16793,
+    "qualifying_pairs": 9362,
+    "missing_source_pairs_in_generation": 0,
+    "extra_generation_pairs_vs_source": 0,
+    "pair_route_multiplicity_mismatches": 0,
+    "distance_conflict_pairs": 0,
+    "generated_rows_with_source_category_or_distance_mismatch": 0
+  },
+  "existing_comparator": {
+    "reference_rows": 9362,
+    "generated_rows": 16793,
+    "same_row_count": false,
+    "column_mapping": {
+      "departureIcao": "departureIcao",
+      "arrivalIcao": "arrivalIcao",
+      "departureName": "departureName",
+      "arrivalName": "arrivalName",
+      "departureCategory": "departureCategory",
+      "arrivalCategory": "arrivalCategory",
+      "distanceKm": "distanceKm",
+      "score": "score"
+    },
+    "business_duplicates": 7431,
+    "missing_keys": 0,
+    "extra_keys": 0,
+    "mismatched_rows": 0,
+    "requested_sort_correct": true,
+    "mismatch_examples": [],
+    "status": "semantic_mismatch",
+    "scope": "Result equivalence on this fixed snapshot, not proof on all possible datasets"
+  },
+  "verdict": "semantic_mismatch: missing business deduplication; other requested values, pair coverage and rank keys are correct on this snapshot."
+}

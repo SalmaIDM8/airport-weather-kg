@@ -1,0 +1,49 @@
+{
+  "existing_files_checked": 141,
+  "modified": [
+    "nl2sparql\\CoreseBridge.java",
+    "nl2sparql\\evaluation.py",
+    "nl2sparql\\package_zip.py",
+    "nl2sparql\\README.md",
+    "nl2sparql\\runtime.py",
+    "nl2sparql\\TESTS.md",
+    "nl2sparql\\__main__.py"
+  ],
+  "deleted": [],
+  "created": [
+    "nl2sparql\\cloudflare.py",
+    "nl2sparql\\config.cloudflare.json",
+    "nl2sparql\\test_cloudflare.py",
+    "nl2sparql\\cloudflare\\README.md",
+    "nl2sparql\\cloudflare\\sync_prompt.py",
+    "nl2sparql\\cloudflare\\test_worker.mjs",
+    "nl2sparql\\cloudflare\\worker.js",
+    "nl2sparql\\cloudflare\\wrangler.example.jsonc",
+    "nl2sparql\\cloudflare\\LOCAL_CHECKS.json"
+  ],
+  "modified_build_artifacts": [
+    "nl2sparql/dist/airport-weather-kg.zip"
+  ],
+  "local_tests": {
+    "javascript_syntax": "passed",
+    "node_tests_passed": 12,
+    "python_targeted_tests_passed": 24,
+    "python_contract_tests_repassed_after_low_reasoning_adjustment": 8,
+    "node_tests_repassed_after_low_reasoning_adjustment": 12,
+    "reasoning_configuration": {"effort": "low"},
+    "reasoning_with_messages_compatibility": "official low-effort enum plus successful call snippet supplied by user; no remote replay here",
+    "python_previous_reference_batch_test": "preserved_not_rerun",
+    "corese_triples": 517909,
+    "corese_airports_count": 4662,
+    "cross_language_contract": "real Worker JSON with mocked AI binding",
+    "inference_deadline": "accelerated simulated timer",
+    "client_deadline": "blocked mocked HTTP transport",
+    "mapping_vocabulary_terms_checked": 27,
+    "mapping_terms_missing_or_invented": []
+  },
+  "remote_inference_calls": 0,
+  "deployed": false,
+  "actual_competency_question_generations": 0,
+  "source_scope": "SHA-256 baseline excludes .git, caches, runs, dist; the seven listed existing module files are the only changed baseline files; data, mappings, RDF, reference queries, case questions, prompts and previous experiments are unchanged.",
+  "rate_limit_binding_free_account_verified": false
+}

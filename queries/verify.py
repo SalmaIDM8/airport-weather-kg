@@ -1,8 +1,10 @@
 """Run Corese and compare ALL returned cells with an independent CSV/JSON calculation.
 
 Usage: python -B queries/verify.py [--corese-home PATH]
+Defaults to Q2/Q4/Q6. Add --include-q1 only for the complementary archived Q1.
 Only Python's standard library and the existing Corese/Java installation are used.
-All generated files stay in queries/results/; existing validation files are not run or changed.
+Exports default to queries/results/; --results-dir can preserve existing exports.
+Existing validation files are not run or changed.
 """
 import argparse
 import collections
@@ -52,7 +54,10 @@ def normalize(row):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corese-home", type=Path, default=Path("C:/Program Files/Corese GUI"))
+    parser.add_argument("--include-q1", action="store_true", help="Inclure Q1 complémentaire ; Q2/Q4/Q6 seules par défaut")
+    parser.add_argument("--results-dir", type=Path, default=RESULTS, help="Dossier d'exports ; choisir un nouveau dossier pour conserver les anciens résultats")
     args = parser.parse_args()
+    results = args.results_dir.resolve()
     before = protected_hashes()
     airports_list = csv_rows("data/airports/airports.csv")
     airports = {a["icao_code"]: a for a in airports_list}
@@ -79,10 +84,11 @@ def main():
         raise RuntimeError("Existing Corese 4.6.5 / bundled Java not found; no installation attempted")
     classpath = os.pathsep.join(str(p) for p in sorted(app.glob("*.jar")) if not p.name.startswith("corese-gui-"))
     subprocess.run([str(java), "-Xmx2g", "-Dfile.encoding=UTF-8", "-Djava.awt.headless=true",
-                    "--class-path", classpath, str(ROOT / "queries/RunQueries.java"), str(ROOT)],
+                    "--class-path", classpath, str(ROOT / "queries/RunQueries.java"), str(ROOT), str(results),
+                    *(["--include-q1"] if args.include_q1 else [])],
                    cwd=ROOT, check=True)
 
-    expected = {name: {} for name in ("q1", "q2", "q4", "q6")}
+    expected = {name: {} for name in (("q1", "q2", "q4", "q6") if args.include_q1 else ("q2", "q4", "q6"))}
     adverse = {"IFR", "LIFR"}
 
     def endpoints(pair):
@@ -94,7 +100,7 @@ def main():
         departure, arrival = pair
         dw, aw = weather.get(departure, {}), weather.get(arrival, {})
         dc, ac = dw.get("flight_category"), aw.get("flight_category")
-        if dc is not None and ac is not None and dc != ac:
+        if "q1" in expected and dc is not None and ac is not None and dc != ac:
             expected["q1"][pair] = dict(endpoints(pair), departureCategory=dc, arrivalCategory=ac,
                                         departureTime=dw["observation_time"], arrivalTime=aw["observation_time"])
         score = int(dc in adverse) + int(ac in adverse)
@@ -118,12 +124,13 @@ def main():
 
     failures = []
     summary = {"distance_conflicts_sources": conflicts, "source_directed_pairs": len(distance),
+               "official_questions": ["q2", "q4", "q6"], "included_questions": list(expected),
                "verification": "All Corese rows and cells compared with independent prepared CSV / JSON calculations",
                "q6_visibility_semantics": "Ordinary values are exact; n+ is a lower bound, admitted only when n >= 5",
                "queries": {}}
     audits = {"q1": 14563, "q2": 236, "q6": 8703}
     for name in expected:
-        result = json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8"))
+        result = json.loads((results / f"{name}.json").read_text(encoding="utf-8"))
         rows = result["rows"]
         keyfields = ("arrivalIcao",) if name == "q2" else ("departureIcao", "arrivalIcao")
         actual = {tuple(row[key] for key in keyfields): normalize(row) for row in rows}
@@ -163,7 +170,7 @@ def main():
                 failures.append("q6_invalid_visibility")
         summary["queries"][name] = details
         print(f"VERIFY {name.upper()}: {len(rows)} rows; {duplicate_count} duplicates; {len(mismatches)} differing rows; {'PASS' if ok else 'FAIL'}")
-    cases = json.loads((RESULTS / "visibility_cases.json").read_text(encoding="utf-8"))
+    cases = json.loads((results / "visibility_cases.json").read_text(encoding="utf-8"))
     accepted = {int(row["testCase"]): normalize(row) for row in cases["accepted_rows"]}
     # Explicit outcomes independent of the parsing implementation, including null and unsupported formats.
     expected_cases = {"5+": ("5", True), "6+": ("6", True), "5": ("5", False),
@@ -191,7 +198,7 @@ def main():
         failures.append("protected_files_changed")
     summary["passed"] = not failures
     summary["failures"] = failures
-    (RESULTS / "verification.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (results / "verification.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if failures:
         raise SystemExit("Verification failed: " + ", ".join(failures))
     print(f"PASS: {len(before)} protected files unchanged; {len(case_checks)} visibility cases verified in Corese")

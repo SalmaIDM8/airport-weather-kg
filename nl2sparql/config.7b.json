@@ -1,0 +1,14 @@
+{
+  "ollama_url": "http://127.0.0.1:11434",
+  "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+  "model_digest_prefix": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+  "options": {"temperature": 0, "seed": 42, "num_ctx": 8192, "num_predict": 3072, "num_gpu": 0},
+  "minimum_available_gib": 7.0,
+  "generation_timeout_seconds": 900,
+  "corese_home": "",
+  "java_executable": "",
+  "corese_timeout_seconds": 120,
+  "java_heap": "1536m",
+  "max_rows": 20000,
+  "display_rows": 10
+}

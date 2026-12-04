@@ -1,0 +1,11 @@
+{
+  "url": "https://noisy-band-ed0d.othmanegartani.workers.dev/generate",
+  "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "User-Agent": "airport-weather-kg-nl2sparql/1.0"
+  },
+  "body": {
+    "question": "Quelles liaisons aériennes ont au moins un aéroport de départ ou d'arrivée avec des conditions IFR ou LIFR observées ? Une liaison est un couple orienté, toutes compagnies confondues. Compter une unité par extrémité dont la catégorie connue est IFR ou LIFR. Garder les scores 1 ou 2, trier par score décroissant puis distance décroissante. Retourner ICAO et noms des deux aéroports, les deux catégories disponibles, score et distance en km. Ne pas interpréter une catégorie manquante comme favorable."
+  }
+}

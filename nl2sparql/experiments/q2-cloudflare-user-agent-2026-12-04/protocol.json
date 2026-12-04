@@ -1,0 +1,21 @@
+{
+  "previous_attempt": "nl2sparql/runs/20261204T210523Z_evaluate_9a705a",
+  "initial_user_agent": "Python-urllib/3.11",
+  "initial_user_agent_evidence": "Reproduced offline through the real urllib opener request preparation, stopping before transport; earlier network trace did not record server-received request headers. Python 3.11.9 default addheaders confirmed.",
+  "new_user_agent": "airport-weather-kg-nl2sparql/1.0",
+  "new_user_agent_evidence": "Offline regression test at HTTPS transport boundary plus request.json and generation.json from the real attempt",
+  "client_generation_attempts_this_session": 1,
+  "retries_this_session": 0,
+  "other_competency_questions_attempted": [],
+  "technical_tests_passed_before_real_request": 11,
+  "worker_modified": false,
+  "model_prompt_and_inference_parameters_modified": false,
+  "generated_query_modified": false,
+  "original_cli_exit_code": 1,
+  "original_cli_result": "manual_review: observationTime alias obsTime unrecognised",
+  "manual_review_result": "equivalent_on_snapshot after explicit column alignment and full cell comparison",
+  "official_references": [
+    "https://developers.cloudflare.com/workers/configuration/routing/workers-dev/",
+    "https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/"
+  ]
+}

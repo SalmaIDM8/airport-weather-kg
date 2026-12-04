@@ -1,0 +1,19 @@
+{
+  "source_run": "nl2sparql/runs/20261204T213051Z_evaluate_ddb484",
+  "client_generation_attempts_this_session": 1,
+  "retries_this_session": 0,
+  "other_competency_questions_attempted": [],
+  "doctor_exit_code": 0,
+  "original_cli_exit_code": 1,
+  "original_cli_result": "semantic_mismatch",
+  "backend": "cloudflare",
+  "model": "@cf/openai/gpt-oss-120b",
+  "endpoint": "https://noisy-band-ed0d.othmanegartani.workers.dev/generate",
+  "worker_modified": false,
+  "model_prompt_and_inference_parameters_modified": false,
+  "generated_query_modified": false,
+  "generated_results_deduplicated_or_overwritten": false,
+  "offline_complement": "comparison_audit.json",
+  "technical_tests_rerun": false,
+  "technical_tests_note": "No application code was changed. doctor and real Corese syntax/policy/execution checks were performed."
+}

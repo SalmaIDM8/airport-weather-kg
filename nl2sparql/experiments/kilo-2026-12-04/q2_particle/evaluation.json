@@ -1,0 +1,20 @@
+{
+  "status": "not_generated",
+  "reference_executed": false,
+  "generated_query_executed": false,
+  "row_count": null,
+  "reason": {
+    "case": "q2",
+    "folder": "q2_particle",
+    "requested_model": "particle-ai/particle-1:free",
+    "http_status": 429,
+    "elapsed_seconds": 8.610926866531372,
+    "status": "http_error",
+    "authorization_header_sent": false,
+    "final_query_generated": false,
+    "corese_execution": false,
+    "error_code": "admission_queue_timeout",
+    "limit_source": "upstream_provider_shared_pool",
+    "retry_after_seconds": 1
+  }
+}

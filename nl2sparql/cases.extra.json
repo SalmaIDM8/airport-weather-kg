@@ -1,0 +1,9 @@
+[
+  {
+    "id": "q1",
+    "question": "Quelles liaisons relient deux aéroports dont les catégories météorologiques observées sont différentes ? Une ligne par couple orienté départ–arrivée, toutes compagnies confondues. Exiger une catégorie renseignée aux deux extrémités. Retourner les codes ICAO et noms des deux aéroports, leurs catégories et leurs deux dates d'observation.",
+    "paraphrase": "Which directed airport pairs have different observed flight categories at departure and arrival? Ignore airline duplicates and return both ICAO codes, airport names, categories and observation timestamps. Both categories must be known.",
+    "reference": "queries/q1.rq",
+    "column_mapping": {}
+  }
+]

@@ -1,0 +1,145 @@
+{
+  "initial_request_parameters": {
+    "model": "recursive/flint-v1.1:free",
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 4096,
+    "stream": false
+  },
+  "initial_response": {
+    "provider": "Recursive",
+    "returned_model": "recursive/flint-v1.1:free",
+    "finish_reason": "length",
+    "native_finish_reason": "length",
+    "message_keys": [
+      "role",
+      "content",
+      "refusal",
+      "reasoning",
+      "reasoning_details"
+    ],
+    "content": null,
+    "reasoning_characters": 19311,
+    "reasoning_detail_types": [
+      "reasoning.text"
+    ],
+    "usage": {
+      "prompt_tokens": 1494,
+      "completion_tokens": 4096,
+      "total_tokens": 5590,
+      "cost": 0,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4873,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "catalogue_record": {
+    "id": "recursive/flint-v1.1:free",
+    "name": "Recursive: Flint 1.1 (free)",
+    "created": 1796248465,
+    "description": "Flint 1.1 is an open-weight mixture-of-experts model from Recursive, with about 2.5B active parameters out of 39.8B total, built for coding agents. It improves agentic coding, multi-turn tool use, and...",
+    "architecture": {
+      "modality": "text->text",
+      "input_modalities": [
+        "text"
+      ],
+      "output_modalities": [
+        "text"
+      ],
+      "tokenizer": "Other"
+    },
+    "top_provider": {
+      "is_moderated": false,
+      "context_length": 262144,
+      "max_completion_tokens": 235929
+    },
+    "pricing": {
+      "prompt": "0",
+      "completion": "0",
+      "discount": 0
+    },
+    "context_length": 262144,
+    "per_request_limits": null,
+    "supported_parameters": [
+      "include_reasoning",
+      "logprobs",
+      "max_tokens",
+      "reasoning",
+      "response_format",
+      "seed",
+      "stop",
+      "temperature",
+      "tools",
+      "top_logprobs",
+      "top_p"
+    ],
+    "expiration_date": null,
+    "inference_provider_ids": [
+      "recursive"
+    ],
+    "isFree": true,
+    "mayTrainOnYourPrompts": true,
+    "opencode": {
+      "variants": {
+        "thinking": {
+          "reasoning": {
+            "enabled": true,
+            "effort": "high"
+          }
+        }
+      },
+      "reasoning_options": []
+    }
+  },
+  "conclusions": {
+    "output_budget_exhausted": true,
+    "syntax_failure_observed": false,
+    "reasoning_counter_inconsistency": "reported reasoning_tokens 4873 exceeds reported completion_tokens 4096; keep both unchanged",
+    "documented_switch_or_separate_budget": false,
+    "thinking_enable_thinking_in_chat_template_kwargs": "official serving kit explicitly says no effect",
+    "include_reasoning_parameter": "catalogue support does not establish a generation-disable switch; not sent",
+    "new_output_budget": 32768,
+    "new_sampling": {
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "seed": 42,
+      "top_k": "official recommendation 20, but absent from Kilo supported_parameters; not sent"
+    },
+    "changed_messages": false
+  },
+  "official_sources": [
+    {
+      "url": "https://huggingface.co/RecursiveSI/flint-v1.1",
+      "section": "Recommended generation settings / Limitations",
+      "finding": "At least 32768 tokens including reasoning for hard problems; temperature 1.0 / top_p 0.95 / top_k 20."
+    },
+    {
+      "url": "https://huggingface.co/RecursiveSI/flint-v1.1/blob/main/sglang/README.md",
+      "section": "Chat format and API usage",
+      "finding": "Model decides whether to reason; no switch or budget. thinking/enable_thinking have no effect. Reasoning counts toward max_tokens; greedy decoding is not validated."
+    },
+    {
+      "url": "https://kilo.ai/docs/gateway/api-reference",
+      "finding": "max_tokens, temperature, top_p, seed supported in public ChatCompletionRequest."
+    },
+    {
+      "url": "https://kilo.ai/docs/gateway/authentication",
+      "finding": "Anonymous :free access, 200 requests/hour/IP, not a guarantee of upstream availability."
+    }
+  ],
+  "scope": "Vendor serving-kit behavior is documented; exact deployed Kilo runtime/revision and whether omitted top_k defaults to 20 are not verified."
+}

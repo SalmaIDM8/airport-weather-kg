@@ -1,0 +1,12 @@
+[
+  {
+    "id": "q2",
+    "variant": "question",
+    "question": "Depuis Charles-de-Gaulle (LFPG), quelles destinations sont reliées par une liaison enregistrée sans escale, et quelles conditions météo ont été observées à destination ? Une ligne par destination distincte indépendamment de la compagnie. Conserver les destinations sans météo. Retourner ICAO et nom de destination, catégorie météo, température, vent et date d'observation lorsqu'ils sont disponibles.",
+    "comparison": {
+      "status": "not_executable",
+      "engine_status": "rejected",
+      "error": "fr.inria.corese.core.sparql.triple.javacc1.JavaccParseException: Encountered \" <QNAME> \"ex:destinationIcao \"\" at line 2, column 3.\r\nWas expecting one of:\r\n    <VAR1> ...\r\n    <VAR2> ...\r\n    \"from\" ...\r\n    \"where\" ...\r\n    \"sorted\" ...\r\n    \"(\" ...\r\n    \"{\" ...\r\n    \"*\" ...\r\n    <VAR3> ...\r\n    "
+    }
+  }
+]

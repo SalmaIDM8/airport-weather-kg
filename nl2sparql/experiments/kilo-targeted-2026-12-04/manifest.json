@@ -1,0 +1,50 @@
+{
+  "decision": "tests_stopped_no_migration_no_final_sparql",
+  "generation_client_post_count": 2,
+  "catalogue_get_count": 1,
+  "retries": 0,
+  "particle_calls": 0,
+  "other_competency_questions": [],
+  "model_ids": [
+    "recursive/flint-v1.1:free",
+    "baidu/ernie-5.5-flash-preview:free"
+  ],
+  "identical_messages": true,
+  "references_sent_to_llm": false,
+  "automatic_repair": false,
+  "generated_query_count": 0,
+  "syntax_validations": 0,
+  "corese_executions": 0,
+  "reference_executions": 0,
+  "reference_expected_from_previous_work": {
+    "destinations": 236,
+    "with_weather": 222
+  },
+  "attempts": [
+    {
+      "folder": "q2_flint",
+      "status": "transport_error",
+      "error": "TimeoutError: The read operation timed out",
+      "elapsed_seconds": 1801.1089999999385,
+      "complete_raw_response_saved": false,
+      "token_usage": null,
+      "cost": null
+    },
+    {
+      "folder": "q2_alternative",
+      "status": "http_error",
+      "elapsed_seconds": 0.7970000000204891,
+      "http_status": 429,
+      "provider_error_code": "tpm_rate_limit_exceeded",
+      "limit_source": "upstream_provider_shared_pool",
+      "complete_raw_response_saved": true,
+      "token_usage": null,
+      "cost": null
+    }
+  ],
+  "backend_changed": false,
+  "system_services_modified": false,
+  "installed_or_downloaded_software_or_model": false,
+  "account_or_key_or_payment": false,
+  "limits": "Outcome is a transport timeout plus upstream admission rejection; no model SPARQL syntax or semantics were evaluated in this targeted experiment."
+}

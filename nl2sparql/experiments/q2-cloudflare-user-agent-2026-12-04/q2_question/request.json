@@ -1,0 +1,11 @@
+{
+  "url": "https://noisy-band-ed0d.othmanegartani.workers.dev/generate",
+  "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "User-Agent": "airport-weather-kg-nl2sparql/1.0"
+  },
+  "body": {
+    "question": "Depuis Charles-de-Gaulle (LFPG), quelles destinations sont reliées par une liaison enregistrée sans escale, et quelles conditions météo ont été observées à destination ? Une ligne par destination distincte indépendamment de la compagnie. Conserver les destinations sans météo. Retourner ICAO et nom de destination, catégorie météo, température, vent et date d'observation lorsqu'ils sont disponibles."
+  }
+}

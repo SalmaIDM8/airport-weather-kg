@@ -22,7 +22,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
-/** Executes the four complete reference SELECTs using the existing Corese installation. */
+/** Executes the three official reference SELECTs; Q1 is an explicit optional archive. */
 public class RunQueries {
     static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
     static String hash(Path path) throws Exception {
@@ -42,7 +42,10 @@ public class RunQueries {
     }
     public static void main(String[] args) throws Exception {
         Path root = Path.of(args[0]).toAbsolutePath().normalize();
-        Path results = root.resolve("queries/results");
+        List<String> names = List.of(args).contains("--include-q1")
+                ? List.of("q1", "q2", "q4", "q6") : List.of("q2", "q4", "q6");
+        Path results = args.length > 1 && !args[1].startsWith("--")
+                ? Path.of(args[1]) : root.resolve("queries/results");
         Files.createDirectories(results);
         Graph graph = Graph.create(false);
         Load loader = Load.create(graph);
@@ -53,6 +56,7 @@ public class RunQueries {
         run.put("java_version", System.getProperty("java.version"));
         run.put("corese_jar", Graph.class.getProtectionDomain().getCodeSource().getLocation().toString());
         run.put("dataset", "One explicit default graph in Corese memory, no RDFS inference");
+        run.put("queries", names);
         Map<String, String> hashes = new LinkedHashMap<>();
         long start = System.nanoTime();
         for (String file : List.of("airports.ttl", "routes.ttl", "weather.ttl")) {
@@ -74,7 +78,7 @@ public class RunQueries {
         JSON.writeValue(results.resolve("run.json").toFile(), run);
         if (conflicts.size() > 0) throw new IllegalStateException("Conflicting distances: inspect results/run.json before choosing a business rule");
         System.out.println("CORESE " + graph.size() + " triples, load " + run.get("load_ms") + " ms, no distance conflicts");
-        for (String name : List.of("q1", "q2", "q4", "q6")) {
+        for (String name : names) {
             Path path = root.resolve("queries").resolve(name + ".rq");
             String text = Files.readString(path);
             start = System.nanoTime();

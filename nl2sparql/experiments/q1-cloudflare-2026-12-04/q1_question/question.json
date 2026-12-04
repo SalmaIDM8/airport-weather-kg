@@ -1,0 +1,5 @@
+{
+  "id": "q1",
+  "variant": "question",
+  "question": "Quelles liaisons relient deux aéroports dont les catégories météorologiques observées sont différentes ? Une ligne par couple orienté départ–arrivée, toutes compagnies confondues. Exiger une catégorie renseignée aux deux extrémités. Retourner les codes ICAO et noms des deux aéroports, leurs catégories et leurs deux dates d'observation."
+}

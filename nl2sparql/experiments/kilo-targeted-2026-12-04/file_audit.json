@@ -1,0 +1,27 @@
+{
+  "baseline_files_checked": 122,
+  "modified_existing_files": [],
+  "deleted_existing_files": [],
+  "created_files": [
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\flint_diagnostic.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\manifest.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\models_request.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\models_response.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\README.md",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\run_once.py",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\q2_alternative\\candidate.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\q2_alternative\\error.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\q2_alternative\\evaluation.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\q2_alternative\\generation.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\q2_alternative\\llm_response.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\q2_alternative\\prompt.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\q2_alternative\\question.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\q2_flint\\error.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\q2_flint\\evaluation.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\q2_flint\\generation.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\q2_flint\\prompt.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\q2_flint\\question.json",
+    "nl2sparql\\experiments\\kilo-targeted-2026-12-04\\file_audit.json"
+  ],
+  "scope": "All pre-existing non-.git/non-cache/non-runs/non-dist files checked against turn-start SHA-256 baseline; data, mappings, RDF, reference queries, prompts, backend and previous experiments included."
+}

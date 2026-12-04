@@ -1,0 +1,24 @@
+{
+  "source_run": "nl2sparql/runs/20261204T213916Z_evaluate_efed9a",
+  "client_generation_attempts_this_session": 1,
+  "retries_this_session": 0,
+  "other_competency_questions_attempted": [],
+  "doctor_exit_code": 0,
+  "original_cli_exit_code": 1,
+  "original_cli_result": "manual_review",
+  "offline_review_result": "equivalent_on_snapshot after explicit column aliases; original query and rows unchanged",
+  "backend": "cloudflare",
+  "model": "@cf/openai/gpt-oss-120b",
+  "endpoint": "https://noisy-band-ed0d.othmanegartani.workers.dev/generate",
+  "finish_reasons": [
+    "stop"
+  ],
+  "worker_modified": false,
+  "model_prompt_and_inference_parameters_modified": false,
+  "generated_query_modified": false,
+  "column_mapping_config_modified": false,
+  "technical_tests_rerun": false,
+  "technical_tests_note": "No application code was changed. doctor and real Corese syntax/policy/execution checks were performed.",
+  "synthetic_visibility_queries_executed": false,
+  "prototype_cleanup_or_final_CQ_selection_started": false
+}

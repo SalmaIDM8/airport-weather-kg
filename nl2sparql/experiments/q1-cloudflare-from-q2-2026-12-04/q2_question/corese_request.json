@@ -1,0 +1,14 @@
+{
+  "jobs": [
+    {
+      "name": "reference",
+      "query": "# Q2: change the single VALUES parameter to select another departure airport.\n# All destinations are retained, including those without a weather observation.\nPREFIX schema: <https://schema.org/>\nPREFIX sosa: <http://www.w3.org/ns/sosa/>\nPREFIX ex: <http://example.org/aviation/>\n\nSELECT DISTINCT ?arrivalIcao ?arrivalName ?arrivalCategory\n                ?temperatureCelsius ?windSpeedKnots ?observationTime\nWHERE {\n  VALUES ?departureIcao { \"LFPG\" }\n  ?departure a schema:Airport ; schema:icaoCode ?departureIcao .\n  ?route a schema:Flight ;\n         schema:departureAirport ?departure ;\n         schema:arrivalAirport ?arrival ;\n         ex:stops 0 .\n  ?arrival a schema:Airport ; schema:icaoCode ?arrivalIcao ; schema:name ?arrivalName .\n  OPTIONAL {\n    ?observation a sosa:Observation ; ex:observedAtAirport ?arrival .\n    OPTIONAL { ?observation ex:flightCategory ?arrivalCategory . }\n    OPTIONAL { ?observation ex:temperatureCelsius ?temperatureCelsius . }\n    OPTIONAL { ?observation ex:windSpeedKnots ?windSpeedKnots . }\n    OPTIONAL { ?observation sosa:resultTime ?observationTime . }\n  }\n}\nORDER BY ?arrivalIcao ?observationTime\n"
+    },
+    {
+      "name": "generated",
+      "query": "PREFIX schema: <https://schema.org/>\nPREFIX ex: <http://example.org/aviation/>\nPREFIX sosa: <http://www.w3.org/ns/sosa/>\n\nSELECT DISTINCT ?arrivalIcao ?arrivalName ?category ?temp ?wind ?obsTime\nWHERE {\n  # Departure airport (Charles‑de‑Gaulle)\n  ?depAirport a schema:Airport ;\n              schema:icaoCode \"LFPG\" .\n\n  # Recorded route with no stops\n  ?flight a schema:Flight ;\n          schema:departureAirport ?depAirport ;\n          schema:arrivalAirport ?arrAirport ;\n          ex:stops ?stops .\n  FILTER(?stops = 0)\n\n  # Destination airport details\n  ?arrAirport a schema:Airport ;\n              schema:icaoCode ?arrivalIcao ;\n              schema:name ?arrivalName .\n\n  # Optional weather observation at the destination\n  OPTIONAL {\n    ?obs a sosa:Observation ;\n         ex:observedAtAirport ?arrAirport ;\n         sosa:resultTime ?obsTime .\n    OPTIONAL { ?obs ex:flightCategory ?category . }\n    OPTIONAL { ?obs ex:temperatureCelsius ?temp . }\n    OPTIONAL { ?obs ex:windSpeedKnots ?wind . }\n  }\n}"
+    }
+  ],
+  "execute": true,
+  "max_rows": 20000
+}

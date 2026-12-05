@@ -1,0 +1,89 @@
+# Machine-specific editor settings
+/.vscode/
+/.idea/
+/.settings/
+/.classpath
+/.project
+*.iml
+
+# Java compilation and locally downloaded tools (Corese / RMLMapper)
+/.java-build/
+/bin/
+target/
+build/
+*.class
+*.jar
+.gradle/
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# JavaScript dependencies, caches, coverage and local Worker state
+node_modules/
+.npm/
+.parcel-cache/
+.turbo/
+.nyc_output/
+coverage/
+.wrangler/
+
+# Local LLM weights and generated submission archives (not source/configuration)
+*.gguf
+*.ggml
+*.safetensors
+*.onnx
+*.pt
+*.pth
+**/.ollama/models/blobs/
+*.zip
+
+# Local configuration and credentials; keep sanitized examples shareable
+.env
+.env.*
+!.env.example
+!.env.sample
+/.aws/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+!.dev.vars.sample
+
+# Generated validation report includes local absolute paths
+/validation/report.json
+
+# Logs, temporary files and operating-system metadata
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.pid
+*.pid.lock
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Development notes, kept locally (tracked copies must be removed from the index manually)
+/nl2sparql/COMMIT_FILES.txt
+/nl2sparql/FINALISATION.md
+/nl2sparql/HISTORIQUE.md
+/nl2sparql/cloudflare/LOCAL_CHECKS.json
+
+# runs/, dist/ and query exports are excluded by the directory-specific rules.
+# Keep data, mappings, RDF, tests and selected experiments versioned.

@@ -1,0 +1,49 @@
+PREFIX schema: <https://schema.org/>
+PREFIX ex: <http://example.org/aviation/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT DISTINCT
+  ?depIcao ?depName
+  ?arrIcao ?arrName
+  ?distance ?wind ?visRaw ?obsTime
+WHERE {
+  # Direct flight (no stops) shorter than 1000 km
+  ?flight a schema:Flight ;
+          ex:stops 0 ;
+          ex:distanceKm ?distance ;
+          schema:departureAirport ?depAirport ;
+          schema:arrivalAirport ?arrAirport .
+  FILTER(?distance < 1000)
+
+  # Departure airport info
+  ?depAirport schema:icaoCode ?depIcao ;
+              schema:name ?depName .
+
+  # Arrival airport info
+  ?arrAirport schema:icaoCode ?arrIcao ;
+              schema:name ?arrName .
+
+  # Weather observation at arrival airport
+  ?obs a sosa:Observation ;
+       ex:observedAtAirport ?arrAirport ;
+       ex:windSpeedKnots ?wind ;
+       ex:visibilityStatuteMilesRaw ?visRaw ;
+       sosa:resultTime ?obsTime .
+
+  # Wind strictly less than 15 knots
+  FILTER(?wind < 15)
+
+  # Visibility raw string must be a valid numeric (optional '+')
+  FILTER regex(?visRaw, "^[0-9]+(\\.[0-9]+)?\\+?$")
+
+  # Convert visibility to numeric value, stripping trailing '+'
+  BIND(
+    IF( STRENDS(?visRaw, "+"),
+        xsd:decimal( REPLACE(?visRaw, "\\+$", "" ) ),
+        xsd:decimal(?visRaw)
+    ) AS ?visNum
+  )
+  # Visibility at least 5 miles (lower bound accepted only if numeric part ≥5)
+  FILTER(?visNum >= 5)
+}

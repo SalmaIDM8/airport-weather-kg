@@ -1,0 +1,44 @@
+# Q3: ordinary visibility is exact; a trailing + denotes a lower bound in statute miles.
+# visibilityMinimumMiles is the guaranteed minimum, not an exact measurement for n+.
+# Missing measurements never become zero. One directed pair, irrespective of airline.
+PREFIX schema: <https://schema.org/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX ex: <http://example.org/aviation/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT DISTINCT ?departureIcao ?departureName ?arrivalIcao ?arrivalName
+                ?distanceKm ?windSpeedKnots ?visibilityRaw ?visibilityMinimumMiles
+                ?visibilityIsLowerBound ?observationTime
+WHERE {
+  {
+    SELECT DISTINCT ?departure ?arrival ?distanceKm
+    WHERE {
+      ?route a schema:Flight ;
+             schema:departureAirport ?departure ;
+             schema:arrivalAirport ?arrival ;
+             ex:stops 0 ;
+             ex:distanceKm ?distanceKm .
+      FILTER (?distanceKm < 1000)
+    }
+  }
+  ?departure a schema:Airport ; schema:icaoCode ?departureIcao ; schema:name ?departureName .
+  ?arrival a schema:Airport ; schema:icaoCode ?arrivalIcao ; schema:name ?arrivalName .
+  ?observation a sosa:Observation ;
+               ex:observedAtAirport ?arrival ;
+               ex:windSpeedKnots ?windSpeedKnots ;
+               ex:visibilityStatuteMilesRaw ?visibilityRaw ;
+               sosa:resultTime ?observationTime .
+  FILTER (?windSpeedKnots < 15)
+  # BEGIN VISIBILITY RULE (also exercised verbatim with VALUES by RunQueries.java).
+  # IF guards the cast even if the engine reorders filters. Unrecognised input
+  # stays a string and is rejected by isNumeric; it never becomes a zero.
+  BIND (IF(REGEX(STR(?visibilityRaw), "^[0-9]+([.][0-9]+)?[+]?$"),
+           xsd:decimal(REPLACE(STR(?visibilityRaw), "[+]$", "")),
+           STR(?visibilityRaw)) AS ?visibilityCandidate)
+  FILTER (isNumeric(?visibilityCandidate))
+  BIND (?visibilityCandidate AS ?visibilityMinimumMiles)
+  FILTER (?visibilityMinimumMiles >= 5)
+  BIND (STRENDS(STR(?visibilityRaw), "+") AS ?visibilityIsLowerBound)
+  # END VISIBILITY RULE
+}
+ORDER BY ?departureIcao ?arrivalIcao ?observationTime

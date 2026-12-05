@@ -1,1 +1,4 @@
-pandas>=2.0.0
+# Preserve the numeric CSV serialization used for the supplied snapshot.
+pandas==2.3.2
+numpy==2.1.3
+requests>=2.0.0

@@ -1,0 +1,57 @@
+PREFIX schema: <https://schema.org/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX ex: <http://example.org/aviation/>
+PREFIX geo: <http://www.w3.org/2003/01/geo/wgs84_pos#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+RESOURCE TYPES AND ACTUAL PROPERTIES
+schema:Airport, IRI http://example.org/aviation/airport/{uppercase four-letter ICAO}:
+ schema:icaoCode string; schema:iataCode string; schema:name string;
+ schema:addressLocality string; schema:addressCountry string (ISO country code);
+ ex:airportType string (large_airport/medium_airport); ex:continent string;
+ geo:lat float (degrees); geo:long float (degrees); ex:elevationFeet float (feet).
+
+schema:Flight is a RECORDED ROUTE, not a dated individual flight:
+ IRI http://example.org/aviation/route/{route_id};
+ schema:departureAirport -> Airport IRI;
+ schema:arrivalAirport -> Airport IRI;
+ ex:airlineIata string; ex:airlineName string;
+ ex:stops integer; ex:distanceKm float.
+Stops = 0 means no intermediate stop. A directed link is a departure/arrival pair.
+There may be several airline route resources for that pair. Distances are consistent
+per pair in the current snapshot. Airline details are literals, not airline entities.
+
+sosa:Observation, IRI http://example.org/aviation/weather/{ICAO}/{encoded timestamp}:
+ ex:observedAtAirport -> THE SAME Airport IRI as route endpoints;
+ sosa:resultTime xsd:dateTime (observation time, not collection time);
+ ex:temperatureCelsius decimal, degrees Celsius;
+ ex:windSpeedKnots decimal, knots;
+ ex:windGustKnots decimal, knots;
+ ex:flightCategory string;
+ ex:visibilityStatuteMilesRaw string;
+ ex:rawMetar string.
+The observation IRI encodes timestamp colons as %3A. Use relationships to join, not
+string parsing of this timestamp. Do not invent a direct route-to-weather property.
+
+Flight categories are recorded strings VFR (visual), MVFR (marginal visual), IFR
+(instrument), LIFR (low instrument). Use ex:flightCategory; do not recalculate it.
+IFR/LIFR indicate recorded conditions, not closure, cancellation or operational safety.
+
+VISIBILITY SEMANTICS
+Raw strings are in statute miles. Ordinary non-negative integer/decimal strings
+represent exact values. A numeric n followed by '+' is a LOWER BOUND, not an exact
+measurement. To guarantee a threshold t, require n >= t for BOTH forms.
+Do not accept every '+' string automatically. Validate the entire lexical form,
+e.g. ^[0-9]+([.][0-9]+)?[+]?$ before casting. Remove only a validated trailing '+'.
+Guard numeric conversion with IF to avoid casting invalid text. A rejected candidate
+can stay text and be excluded by isNumeric. Retain the raw string; when projecting
+its numeric minimum, label it visibilityMinimumMiles and flag the suffix with
+visibilityIsLowerBound. No interpretation is supplied for '-', fractions or other forms.
+
+CURRENT SNAPSHOT LIMITS
+One observation per reporting airport in the snapshot; some airports have no weather.
+Optional fields may be absent, including category, temperature, wind or visibility.
+Observed weather dates are 2026-11-30, approximately 05:20Z to 06:30Z. These are not
+current observations or forecasts. No flight departure/arrival times are available.
+Collection time exists only in the source JSON, not in this RDF.
+Country and continent codes preserve NA as a real ISO/geographic code. Empty fields remain absent.

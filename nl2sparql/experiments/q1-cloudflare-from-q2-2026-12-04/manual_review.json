@@ -1,0 +1,66 @@
+{
+  "method": "Offline result comparison only; explicit alignment observationTime -> obsTime, justified by ?obs sosa:resultTime ?obsTime in the unchanged generated query. Original evaluation.json remains unchanged.",
+  "original_cli_status": "manual_review",
+  "original_cli_exit_code": 1,
+  "explicit_column_mapping": {
+    "observationTime": "obsTime"
+  },
+  "comparison": {
+    "reference_rows": 236,
+    "generated_rows": 236,
+    "same_row_count": true,
+    "column_mapping": {
+      "arrivalIcao": "arrivalIcao",
+      "arrivalName": "arrivalName",
+      "arrivalCategory": "category",
+      "observationTime": "obsTime",
+      "temperatureCelsius": "temp",
+      "windSpeedKnots": "wind"
+    },
+    "business_duplicates": 0,
+    "missing_keys": 0,
+    "extra_keys": 0,
+    "mismatched_rows": 0,
+    "requested_sort_correct": true,
+    "mismatch_examples": [],
+    "status": "equivalent_on_snapshot",
+    "scope": "Result equivalence on this fixed snapshot, not proof on all possible datasets"
+  },
+  "reference": {
+    "rows": 236,
+    "distinct_destination_icao": 236,
+    "business_duplicates": 0,
+    "bound_values": {
+      "category": 222,
+      "temperature": 220,
+      "wind": 222,
+      "observation_time": 222
+    },
+    "destinations_without_weather": 14,
+    "weather_rows_without_observation_time": 0
+  },
+  "generated": {
+    "rows": 236,
+    "distinct_destination_icao": 236,
+    "business_duplicates": 0,
+    "bound_values": {
+      "category": 222,
+      "temperature": 220,
+      "wind": 222,
+      "observation_time": 222
+    },
+    "destinations_without_weather": 14
+  },
+  "semantic_review": {
+    "departure": "schema:icaoCode \"LFPG\"",
+    "nonstop": "ex:stops ?stops FILTER(?stops = 0)",
+    "join": "Flight departureAirport/arrivalAirport plus Observation observedAtAirport",
+    "missing_weather": "OPTIONAL weather block retains destinations without observation",
+    "airline_deduplication": "SELECT DISTINCT projects destination/weather fields, not flight or airline",
+    "requested_sort": "No sort requested, so lack of ORDER BY is not a Q2 failure",
+    "snapshot_limitation": "The generated weather block requires sosa:resultTime, whereas the reference makes it OPTIONAL. No reference Q2 row has weather fields without observationTime in this snapshot (checked in the saved result). An observation without time could lose its other weather fields in the generated answer on a different dataset."
+  },
+  "query_modified": false,
+  "references_modified": false,
+  "additional_model_calls": 0
+}

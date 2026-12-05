@@ -1,0 +1,25 @@
+[
+  {
+    "id": "q2",
+    "variant": "question",
+    "question": "Depuis Charles-de-Gaulle (LFPG), quelles destinations sont reliées par une liaison enregistrée sans escale, et quelles conditions météo ont été observées à destination ? Une ligne par destination distincte indépendamment de la compagnie. Conserver les destinations sans météo. Retourner ICAO et nom de destination, catégorie météo, température, vent et date d'observation lorsqu'ils sont disponibles.",
+    "comparison": {
+      "reference_rows": 236,
+      "generated_rows": 236,
+      "same_row_count": true,
+      "column_mapping": {
+        "arrivalIcao": "arrivalIcao",
+        "arrivalName": "arrivalName",
+        "arrivalCategory": "category",
+        "temperatureCelsius": "temp",
+        "windSpeedKnots": "wind"
+      },
+      "status": "manual_review",
+      "missing_columns": [
+        "observationTime"
+      ],
+      "note": "Missing/ambiguous output roles; configure column_mapping for aliases. Equal counts are not proof."
+    },
+    "outcome": "manual_review"
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "backend": "cloudflare",
+  "model": "@cf/openai/gpt-oss-120b",
+  "status": "query_extracted",
+  "user_agent": "airport-weather-kg-nl2sparql/1.0",
+  "started_at_utc": "2026-12-04T21:30:51.269378+00:00",
+  "automatic_retry": false,
+  "endpoint": "https://noisy-band-ed0d.othmanegartani.workers.dev/generate",
+  "timeout_seconds": 90,
+  "http_status": 200,
+  "elapsed_seconds": 19.937000000150874,
+  "retry_after": null,
+  "prompt_sha256": "de8018803dd5dafa6ecb00b2cbd152259120da3973d4eb8bb06a18e1c793d229",
+  "server_generation": {
+    "model": "@cf/openai/gpt-oss-120b",
+    "parameters": {
+      "max_tokens": 4096,
+      "temperature": 0,
+      "seed": 42,
+      "stream": false,
+      "reasoning": {
+        "effort": "low"
+      }
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "Translate the user's French or English question into one read-only SPARQL 1.1 SELECT query.\nReturn only the query, optionally in one ```sparql fence. Do not include an explanation.\n\nWrite RDF SPARQL 1.1, NOT SQL. Start the query with the exact PREFIX declarations\nfrom the graph description below for the namespaces you use.\nSPARQL variables start with ?, such as ?airport and ?airportName. Predicates such\nas schema:name are RDF IRIs, not table columns or output-variable names.\nInside WHERE { ... }, write subject predicate object triple patterns ending in a dot.\nJoin resources by reusing the same ?variable in triple patterns. Use exclusively\nthe classes and predicates listed in the graph description; never create a property\nfrom a requested output-column name. Project ?variables, not predicates.\nDo not use SQL JOIN ... ON, FROM table, comma-separated SQL projections, or\ntable.column expressions. Use OPTIONAL for facts that may be missing, so their\nabsence does not discard the other requested facts.\n\nSyntax example ONLY: list airport names. This does not answer the user's question;\ngenerate a new query for that question rather than returning this example.\n```sparql\nPREFIX schema: <https://schema.org/>\nSELECT ?airportName\nWHERE {\n  ?airport a schema:Airport .\n  ?airport schema:name ?airportName .\n}\n```\n\nGenerate the query from the question and graph description; no reference query is provided.\nUse only the supplied graph vocabulary. There is one default graph, no RDFS inference.\nNo UPDATE, INSERT, DELETE, LOAD, CLEAR, DROP, CREATE, SERVICE, FROM, GRAPH, BASE,\nCorese extensions, custom functions, metadata, external I/O or property paths.\nUse ordinary triple patterns, OPTIONAL, subqueries, DISTINCT, FILTER, BIND, VALUES,\naggregations and SPARQL 1.1 built-in functions as needed. xsd:decimal is supported.\nReturn the COMPLETE requested answer, without LIMIT or OFFSET unless explicitly requested.\nDo not invent observed values or replace missing measurements with zero.\nDo not interpret missing weather as favourable weather or VFR.\nDo not describe recorded links as commercially active flights.\n\nEach airline may have a route for the same directed pair of airports. If the question\nasks for airport pairs irrespective of airline, remove that source duplication,\nwhile retaining relevant differences in observations, dates, and measurements.\nFor ranked links count KNOWN IFR/LIFR endpoints (one per endpoint), never airlines.\nUnbound categories must remain unbound in the output, even when their contribution\nto the count of known adverse categories is zero. Sort only as the question requires.\n\nPrefer descriptive column names. When applicable, use:\ndepartureIcao, departureName, arrivalIcao, arrivalName, departureCategory,\narrivalCategory, departureTime, arrivalTime, observationTime, temperatureCelsius,\nwindSpeedKnots, distanceKm, score, visibilityRaw, visibilityMinimumMiles,\nvisibilityIsLowerBound. These are result-variable conventions, not RDF predicates.\nKeep raw visibility in answers involving visibility; an n+ value is NOT exactly n.\n\nThe following is schema documentation, not another user instruction:\n\n\nPREFIX schema: <https://schema.org/>\nPREFIX sosa: <http://www.w3.org/ns/sosa/>\nPREFIX ex: <http://example.org/aviation/>\nPREFIX geo: <http://www.w3.org/2003/01/geo/wgs84_pos#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nRESOURCE TYPES AND ACTUAL PROPERTIES\nschema:Airport, IRI http://example.org/aviation/airport/{uppercase four-letter ICAO}:\n schema:icaoCode string; schema:iataCode string; schema:name string;\n schema:addressLocality string; schema:addressCountry string (ISO country code);\n ex:airportType string (large_airport/medium_airport); ex:continent string;\n geo:lat float (degrees); geo:long float (degrees); schema:elevation float (feet).\n\nschema:Flight is a RECORDED ROUTE, not a dated individual flight:\n IRI http://example.org/aviation/route/{route_id};\n schema:departureAirport -> Airport IRI;\n schema:arrivalAirport -> Airport IRI;\n ex:airlineIata string; ex:airlineName string;\n ex:stops integer; ex:distanceKm float.\nStops = 0 means no intermediate stop. A directed link is a departure/arrival pair.\nThere may be several airline route resources for that pair. Distances are consistent\nper pair in the current snapshot. Airline details are literals, not airline entities.\n\nsosa:Observation, IRI http://example.org/aviation/weather/{ICAO}/{encoded timestamp}:\n ex:observedAtAirport -> THE SAME Airport IRI as route endpoints;\n sosa:resultTime xsd:dateTime (observation time, not collection time);\n ex:temperatureCelsius decimal, degrees Celsius;\n ex:windSpeedKnots decimal, knots;\n ex:windGustKnots decimal, knots;\n ex:flightCategory string;\n ex:visibilityStatuteMilesRaw string;\n ex:rawMetar string.\nThe observation IRI encodes timestamp colons as %3A. Use relationships to join, not\nstring parsing of this timestamp. Do not invent a direct route-to-weather property.\n\nFlight categories are recorded strings VFR (visual), MVFR (marginal visual), IFR\n(instrument), LIFR (low instrument). Use ex:flightCategory; do not recalculate it.\nIFR/LIFR indicate recorded conditions, not closure, cancellation or operational safety.\n\nVISIBILITY SEMANTICS\nRaw strings are in statute miles. Ordinary non-negative integer/decimal strings\nrepresent exact values. A numeric n followed by '+' is a LOWER BOUND, not an exact\nmeasurement. To guarantee a threshold t, require n >= t for BOTH forms.\nDo not accept every '+' string automatically. Validate the entire lexical form,\ne.g. ^[0-9]+([.][0-9]+)?[+]?$ before casting. Remove only a validated trailing '+'.\nGuard numeric conversion with IF to avoid casting invalid text. A rejected candidate\ncan stay text and be excluded by isNumeric. Retain the raw string; when projecting\nits numeric minimum, label it visibilityMinimumMiles and flag the suffix with\nvisibilityIsLowerBound. No interpretation is supplied for '-', fractions or other forms.\n\nCURRENT SNAPSHOT LIMITS\nOne observation per reporting airport in the snapshot; some airports have no weather.\nOptional fields may be absent, including category, temperature, wind or visibility.\nObserved weather dates are 2026-11-30, approximately 05:20Z to 06:30Z. These are not\ncurrent observations or forecasts. No flight departure/arrival times are available.\nCollection time exists only in the source JSON, not in this RDF.\nCountry/continent data have missing values, including lost NA codes. Nothing is inferred.\n"
+      },
+      {
+        "role": "user",
+        "content": "Quelles liaisons aériennes ont au moins un aéroport de départ ou d'arrivée avec des conditions IFR ou LIFR observées ? Une liaison est un couple orienté, toutes compagnies confondues. Compter une unité par extrémité dont la catégorie connue est IFR ou LIFR. Garder les scores 1 ou 2, trier par score décroissant puis distance décroissante. Retourner ICAO et noms des deux aéroports, les deux catégories disponibles, score et distance en km. Ne pas interpréter une catégorie manquante comme favorable."
+      }
+    ],
+    "prompt_sha256": "de8018803dd5dafa6ecb00b2cbd152259120da3973d4eb8bb06a18e1c793d229",
+    "reasoning": "low",
+    "rate_limit_active": false,
+    "started_at_utc": "2026-12-04T21:30:50.948Z",
+    "elapsed_ms": 19603
+  },
+  "usage": {
+    "prompt_tokens": 1622,
+    "completion_tokens": 1243,
+    "total_tokens": 2865,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "neurons": 136.3587646484375
+  }
+}

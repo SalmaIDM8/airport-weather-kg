@@ -1,0 +1,31 @@
+# Q1: one directed airport pair, irrespective of airline.
+# DISTINCT retains the categories and observation times: different observations
+# would remain visible rather than being hidden by SAMPLE or MAX.
+PREFIX schema: <https://schema.org/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX ex: <http://example.org/aviation/>
+
+SELECT DISTINCT ?departureIcao ?departureName ?arrivalIcao ?arrivalName
+                ?departureCategory ?arrivalCategory ?departureTime ?arrivalTime
+WHERE {
+  {
+    SELECT DISTINCT ?departure ?arrival
+    WHERE {
+      ?route a schema:Flight ;
+             schema:departureAirport ?departure ;
+             schema:arrivalAirport ?arrival .
+    }
+  }
+  ?departure a schema:Airport ; schema:icaoCode ?departureIcao ; schema:name ?departureName .
+  ?arrival a schema:Airport ; schema:icaoCode ?arrivalIcao ; schema:name ?arrivalName .
+  ?departureObservation a sosa:Observation ;
+                        ex:observedAtAirport ?departure ;
+                        ex:flightCategory ?departureCategory ;
+                        sosa:resultTime ?departureTime .
+  ?arrivalObservation a sosa:Observation ;
+                      ex:observedAtAirport ?arrival ;
+                      ex:flightCategory ?arrivalCategory ;
+                      sosa:resultTime ?arrivalTime .
+  FILTER (?departureCategory != ?arrivalCategory)
+}
+ORDER BY ?departureIcao ?arrivalIcao ?departureTime ?arrivalTime

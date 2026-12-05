@@ -1,0 +1,25 @@
+# Q1: change the single VALUES parameter to select another departure airport.
+# All destinations are retained, including those without a weather observation.
+PREFIX schema: <https://schema.org/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX ex: <http://example.org/aviation/>
+
+SELECT DISTINCT ?arrivalIcao ?arrivalName ?arrivalCategory
+                ?temperatureCelsius ?windSpeedKnots ?observationTime
+WHERE {
+  VALUES ?departureIcao { "LFPG" }
+  ?departure a schema:Airport ; schema:icaoCode ?departureIcao .
+  ?route a schema:Flight ;
+         schema:departureAirport ?departure ;
+         schema:arrivalAirport ?arrival ;
+         ex:stops 0 .
+  ?arrival a schema:Airport ; schema:icaoCode ?arrivalIcao ; schema:name ?arrivalName .
+  OPTIONAL {
+    ?observation a sosa:Observation ; ex:observedAtAirport ?arrival .
+    OPTIONAL { ?observation ex:flightCategory ?arrivalCategory . }
+    OPTIONAL { ?observation ex:temperatureCelsius ?temperatureCelsius . }
+    OPTIONAL { ?observation ex:windSpeedKnots ?windSpeedKnots . }
+    OPTIONAL { ?observation sosa:resultTime ?observationTime . }
+  }
+}
+ORDER BY ?arrivalIcao ?observationTime

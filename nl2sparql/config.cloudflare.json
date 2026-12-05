@@ -1,0 +1,11 @@
+{
+  "backend": "cloudflare",
+  "worker_url": "",
+  "generation_timeout_seconds": 90,
+  "corese_home": "",
+  "java_executable": "",
+  "corese_timeout_seconds": 120,
+  "java_heap": "1536m",
+  "max_rows": 20000,
+  "display_rows": 10
+}

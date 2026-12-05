@@ -1,0 +1,62 @@
+{
+  "method": "Offline all-cell comparison after aligning aliases, plus independent prepared CSV/JSON calculation. Original query and result rows are unchanged.",
+  "reference_rows": 8703,
+  "generated_rows": 8703,
+  "distinct_generated_pairs": 8703,
+  "business_duplicates": 0,
+  "missing_reference_pairs": 0,
+  "extra_generated_pairs": 0,
+  "typed_cells_compared": 69624,
+  "mismatched_typed_cells_by_column": {
+    "departureIcao": 0,
+    "departureName": 0,
+    "arrivalIcao": 0,
+    "arrivalName": 0,
+    "distanceKm": 0,
+    "windSpeedKnots": 0,
+    "visibilityRaw": 0,
+    "observationTime": 0
+  },
+  "reference_technical_projection_columns_not_emitted": [
+    "visibilityMinimumMiles",
+    "visibilityIsLowerBound"
+  ],
+  "raw_visibility_row_counts": {
+    "10+": 2077,
+    "12": 90,
+    "14": 1,
+    "15": 161,
+    "20": 21,
+    "25": 2,
+    "30": 6,
+    "5": 120,
+    "5.59": 197,
+    "6": 140,
+    "6+": 5579,
+    "7": 130,
+    "8": 78,
+    "9": 101
+  },
+  "visibility_kind_counts": {
+    "exact": 1047,
+    "lower_bound": 7656
+  },
+  "lower_bound_6plus_pairs": 5579,
+  "lower_bound_10plus_pairs": 2077,
+  "raw_values_derived_minimum_or_bound_disagreements_with_reference": 0,
+  "filter_checks": {
+    "rows_without_nonstop_source_route": 0,
+    "rows_distance_not_below_1000": 0,
+    "rows_wind_not_below_15": 0,
+    "rows_unrecognised_or_below_threshold_visibility": 0,
+    "unbound_cells": 0
+  },
+  "independent_prepared_CSV_JSON_checks": {
+    "expected_pairs": 8703,
+    "missing_pairs": 0,
+    "extra_pairs": 0,
+    "mismatched_rows": 0,
+    "mismatch_examples": []
+  },
+  "scope": "Equivalence on this fixed snapshot after column alignment, not proof on all possible graphs or future generations."
+}

@@ -1,0 +1,32 @@
+PREFIX schema: <https://schema.org/>
+PREFIX ex: <http://example.org/aviation/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+
+SELECT DISTINCT ?arrivalIcao ?arrivalName ?category ?temp ?wind ?obsTime
+WHERE {
+  # Departure airport (Charles‑de‑Gaulle)
+  ?depAirport a schema:Airport ;
+              schema:icaoCode "LFPG" .
+
+  # Recorded route with no stops
+  ?flight a schema:Flight ;
+          schema:departureAirport ?depAirport ;
+          schema:arrivalAirport ?arrAirport ;
+          ex:stops ?stops .
+  FILTER(?stops = 0)
+
+  # Destination airport details
+  ?arrAirport a schema:Airport ;
+              schema:icaoCode ?arrivalIcao ;
+              schema:name ?arrivalName .
+
+  # Optional weather observation at the destination
+  OPTIONAL {
+    ?obs a sosa:Observation ;
+         ex:observedAtAirport ?arrAirport ;
+         sosa:resultTime ?obsTime .
+    OPTIONAL { ?obs ex:flightCategory ?category . }
+    OPTIONAL { ?obs ex:temperatureCelsius ?temp . }
+    OPTIONAL { ?obs ex:windSpeedKnots ?wind . }
+  }
+}

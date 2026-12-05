@@ -1,0 +1,9 @@
+RAM libre (Gio, si Windows) : 1.8499069213867188
+Corese 4.6.5 et Java trouv?s.
+{
+  "backend": "cloudflare",
+  "model": "@cf/openai/gpt-oss-120b",
+  "worker_url": "https://noisy-band-ed0d.othmanegartani.workers.dev/generate",
+  "status": "configured_not_contacted",
+  "note": "Aucun appel distant effectu? par doctor."
+}

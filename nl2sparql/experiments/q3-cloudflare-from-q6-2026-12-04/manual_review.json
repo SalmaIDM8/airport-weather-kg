@@ -1,0 +1,37 @@
+{
+  "method": "Offline comparison of the saved original Corese outputs with explicit column aliases; no query modification, no generation or re-execution.",
+  "original_cli_result": "manual_review",
+  "explicit_column_mapping": {
+    "departureIcao": "depIcao",
+    "departureName": "depName",
+    "arrivalIcao": "arrIcao",
+    "arrivalName": "arrName",
+    "distanceKm": "distance",
+    "windSpeedKnots": "wind",
+    "visibilityRaw": "visRaw",
+    "observationTime": "obsTime"
+  },
+  "comparison": {
+    "reference_rows": 8703,
+    "generated_rows": 8703,
+    "same_row_count": true,
+    "column_mapping": {
+      "departureIcao": "depIcao",
+      "arrivalIcao": "arrIcao",
+      "departureName": "depName",
+      "arrivalName": "arrName",
+      "observationTime": "obsTime",
+      "windSpeedKnots": "wind",
+      "distanceKm": "distance",
+      "visibilityRaw": "visRaw"
+    },
+    "business_duplicates": 0,
+    "missing_keys": 0,
+    "extra_keys": 0,
+    "mismatched_rows": 0,
+    "requested_sort_correct": true,
+    "mismatch_examples": [],
+    "status": "equivalent_on_snapshot",
+    "scope": "Result equivalence on this fixed snapshot, not proof on all possible datasets"
+  }
+}

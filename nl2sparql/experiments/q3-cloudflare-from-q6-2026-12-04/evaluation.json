@@ -1,0 +1,27 @@
+[
+  {
+    "id": "q6",
+    "variant": "question",
+    "question": "Quelles liaisons sans escale de moins de 1 000 km arrivent à un aéroport où le vent observé est strictement inférieur à 15 nœuds et la visibilité atteint au moins 5 miles terrestres ? Une ligne par couple orienté, toutes compagnies confondues. Retourner codes ICAO et noms des deux aéroports, distance, vent, visibilité originale et date d'observation. Un suffixe + est une borne inférieure : n+ satisfait le seuil uniquement si n >= 5. Exclure les mesures absentes ou les formats inconnus, sans les remplacer par zéro.",
+    "comparison": {
+      "reference_rows": 8703,
+      "generated_rows": 8703,
+      "same_row_count": true,
+      "column_mapping": {
+        "windSpeedKnots": "wind",
+        "distanceKm": "distance"
+      },
+      "status": "manual_review",
+      "missing_columns": [
+        "departureIcao",
+        "departureName",
+        "arrivalIcao",
+        "arrivalName",
+        "visibilityRaw",
+        "observationTime"
+      ],
+      "note": "Missing/ambiguous output roles; configure column_mapping for aliases. Equal counts are not proof."
+    },
+    "outcome": "manual_review"
+  }
+]

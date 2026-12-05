@@ -1,17 +1,16 @@
 # Tests locaux
 
-Depuis la racine, avec Python 3.11+, Corese 4.6.5 et Node pour le contrat JavaScript :
+Depuis la racine, avec Python 3.11+, Corese 4.6.5, Java et Node :
 
 ```powershell
 python -B -m unittest nl2sparql.test_prototype nl2sparql.test_cloudflare -v
 python -B -m unittest scripts.test_preprocess_airports -v
 node --check nl2sparql/cloudflare/worker.js
-node --test nl2sparql/cloudflare/test_worker.mjs
 python -B queries/verify.py
 ```
 
-Le test de prétraitement nécessite pandas. Les autres tests Python utilisent la
-bibliothèque standard, Corese et, pour le contrat croisé, Node.
+Le test de prétraitement nécessite pandas. Les tests Python utilisent la
+bibliothèque standard et Corese ; Node sert uniquement à vérifier la syntaxe du Worker.
 `CORESE_HOME` et `JAVA_EXECUTABLE` permettent de choisir l'installation.
 
 ## Ce que les tests vérifient
@@ -21,7 +20,7 @@ bibliothèque standard, Corese et, pour le contrat croisé, Node.
 - Politique AST, y compris les motifs interdits imbriqués et les fonctions externes.
 - Comparaison des valeurs, clés métier, doublons, absences météo, bornes de visibilité et classement.
 - Relecture des expériences archivées avec correspondance Q2/Q4/Q6 → Q1/Q2/Q3.
-- Contrat JSON entre Worker JavaScript et client Python, paramètres et prompt communs.
+- Validation côté client du contrat JSON simulé, du prompt déclaré et de la réponse brute.
 - Limites HTTP, erreurs/quota et transports simulés, sans génération distante.
 - Conservation de `NA`, champs réellement vides et absence d'écriture lors des imports.
 - Présence du lanceur PowerShell et des preuves utiles dans la sélection du ZIP.

@@ -1,8 +1,0 @@
-{
-  "java_version" : "25.0.2",
-  "corese" : "4.6.5 (libraries from installed Corese GUI)",
-  "jobs" : [ {
-    "name" : "generic_syntax_example",
-    "status" : "validated"
-  } ]
-}

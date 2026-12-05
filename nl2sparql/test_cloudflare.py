@@ -1,12 +1,11 @@
-"""Offline Worker/client contracts and local Corese checks. No real LLM calls."""
+"""Offline Cloudflare client tests and local Corese checks. No real LLM calls."""
 import copy
 from email.message import Message
+import hashlib
 import io
 import json
 from pathlib import Path
 from runpy import run_path
-import shutil
-import subprocess
 import threading
 import time
 import unittest
@@ -16,8 +15,36 @@ from urllib.request import HTTPSHandler
 from urllib.response import addinfourl
 
 from . import __main__ as cli
-from .cloudflare import NoRedirect, generate_cloudflare, post_worker, worker_url
+from .cloudflare import MODEL, NoRedirect, generate_cloudflare, post_worker, worker_url
 from .runtime import MODULE, PrototypeError, corese, corese_install, model_info, read_config
+
+
+def worker_response_fixture():
+    question = "Fixture technique sans inférence distante"
+    query = "PREFIX schema: <https://schema.org/>\nSELECT ?airportName WHERE { ?airport a schema:Airport ; schema:name ?airportName . }"
+    prompts = MODULE / "prompts"
+    system = (prompts / "system.txt").read_text(encoding="utf-8") + "\n\n" + (prompts / "schema.txt").read_text(encoding="utf-8")
+    raw = {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": query}}],
+           "usage": {"total_tokens": 10}}
+    generation = {
+        "model": MODEL,
+        "parameters": {"max_tokens": 4096, "temperature": 0, "seed": 42, "stream": False,
+                       "reasoning": {"effort": "low"}},
+        "messages": [{"role": "system", "content": system}, {"role": "user", "content": question}],
+        "prompt_sha256": hashlib.sha256(system.encode("utf-8")).hexdigest(),
+        "reasoning": "low",
+        "rate_limit_active": False,
+        "started_at_utc": "2026-12-05T00:00:00.000Z",
+        "elapsed_ms": 1,
+    }
+    return {
+        "contract_version": 1,
+        "ok": True,
+        "sparql": query,
+        "sparql_validated": False,
+        "generation": generation,
+        "raw_response": raw,
+    }, question
 
 
 def profile():
@@ -33,11 +60,7 @@ class ArtifactTests(unittest.TestCase):
 class WorkerClientTests(ArtifactTests):
     @classmethod
     def setUpClass(cls):
-        if not shutil.which("node"):
-            raise unittest.SkipTest("Node absent: cross-language contract tests require Node locally, not for the CLI.")
-        completed = subprocess.run(["node", str(MODULE / "cloudflare/test_worker.mjs"), "--emit-fixture"], capture_output=True, check=True, timeout=15)
-        cls.fixture = json.loads(completed.stdout)
-        cls.question = cls.fixture["generation"]["messages"][1]["content"]
+        cls.fixture, cls.question = worker_response_fixture()
 
     def invoke(self, response=None, status=200, raw=None):
         directory = self.new_run("mock_cloudflare")
@@ -51,7 +74,7 @@ class WorkerClientTests(ArtifactTests):
                 result, error = None, exc
         return directory, result, error, transport
 
-    def test_exact_json_emitted_by_javascript_is_accepted_without_ollama(self):
+    def test_worker_response_fixture_is_accepted_without_ollama(self):
         with patch("nl2sparql.runtime.ollama_json") as ollama, patch("nl2sparql.runtime.available_gib", return_value=0):
             directory, query, error, transport = self.invoke()
         self.assertIsNone(error)

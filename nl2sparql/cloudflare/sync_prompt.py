@@ -1,8 +1,6 @@
-"""Synchronize the Worker copy of the active prompt."""
 import json
 from pathlib import Path
 import re
-
 
 def main():
     directory = Path(__file__).resolve().parent
@@ -15,7 +13,6 @@ def main():
         raise SystemExit("Expected exactly one embedded prompt block.")
     worker.write_text(text, encoding="utf-8", newline="\n")
     print("Worker prompt synchronized; no network call.")
-
 
 if __name__ == "__main__":
     main()

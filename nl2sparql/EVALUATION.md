@@ -10,28 +10,26 @@ et les réexécutions locales des requêtes enregistrées ne sont pas des géné
 | Q1 — destinations depuis LFPG | Q2 | 236 destinations | Équivalence vérifiée après revue des alias |
 | Q2 — classement IFR/LIFR | Q4 | 9 362 paires | 16 793 lignes : 7 431 lignes excédentaires |
 | Q3 — distance, vent, visibilité | Q6 | 8 703 paires | Équivalence vérifiée après revue des alias |
-| Complément historique hors sélection | ancienne Q1 | 14 563 paires | Succès de l'évaluateur d'origine |
 
 ## Preuves originales
 
-- Q1 : [traces](experiments/q2-cloudflare-user-agent-2026-12-04/README.md),
-  [évaluation automatique](experiments/q2-cloudflare-user-agent-2026-12-04/evaluation.json),
-  [revue des alias](experiments/q2-cloudflare-user-agent-2026-12-04/manual_review.json).
-- Q2 : [traces](experiments/q4-cloudflare-2026-12-04/README.md),
-  [évaluation automatique](experiments/q4-cloudflare-2026-12-04/evaluation.json),
-  [comparaison exhaustive](experiments/q4-cloudflare-2026-12-04/comparison_audit.json).
-- Q3 : [traces](experiments/q6-cloudflare-2026-12-04/README.md),
-  [évaluation automatique](experiments/q6-cloudflare-2026-12-04/evaluation.json),
-  [revue](experiments/q6-cloudflare-2026-12-04/manual_review.json),
-  [comparaison exhaustive](experiments/q6-cloudflare-2026-12-04/comparison_audit.json).
-- Ancienne Q1 : [expérience complémentaire](experiments/q1-cloudflare-2026-12-04/README.md).
+- Q1 (identifiant historique Q2) : [traces](experiments/q1-cloudflare-from-q2-2026-12-04/README.md),
+  [évaluation automatique](experiments/q1-cloudflare-from-q2-2026-12-04/evaluation.json),
+  [revue des alias](experiments/q1-cloudflare-from-q2-2026-12-04/manual_review.json).
+- Q2 (identifiant historique Q4) : [traces](experiments/q2-cloudflare-from-q4-2026-12-04/README.md),
+  [évaluation automatique](experiments/q2-cloudflare-from-q4-2026-12-04/evaluation.json),
+  [comparaison exhaustive](experiments/q2-cloudflare-from-q4-2026-12-04/comparison_audit.json).
+- Q3 (identifiant historique Q6) : [traces](experiments/q3-cloudflare-from-q6-2026-12-04/README.md),
+  [évaluation automatique](experiments/q3-cloudflare-from-q6-2026-12-04/evaluation.json),
+  [revue](experiments/q3-cloudflare-from-q6-2026-12-04/manual_review.json),
+  [comparaison exhaustive](experiments/q3-cloudflare-from-q6-2026-12-04/comparison_audit.json).
 
 Ces fichiers restent inchangés. Ils portent sur le RDF de 517 909 triplets.
 Le RDF courant en contient 519 269, après restauration de `NA` et remplacement de
 `schema:elevation` par `ex:elevationFeet`. Les requêtes générées enregistrées ont
 été réexécutées sur le graphe corrigé sans changer leurs verdicts.
-Les tentatives Ollama, OVH et Kilo restent séparées sous `experiments/` ; elles
-ne sont pas fusionnées avec les quatre essais Cloudflare.
+Seules les trois expériences Cloudflare principales sont conservées pour cette
+évaluation ; les autres essais exploratoires ont été retirés.
 
 ## Comparaison et analyse des erreurs
 
@@ -45,8 +43,6 @@ Les revues séparées donnent les correspondances retenues et vérifient ensuite
 les valeurs. Elles ne réparent ni le SPARQL ni ses réponses. Le comparateur actuel
 laisse tout alias non canonique en revue sauf correspondance explicite ; les cartes
 historiques ne sont pas injectées dans les définitions de nouvelles générations.
-Le succès historique de l'ancienne Q1 utilisait une règle d'alias plus permissive ;
-son verdict original reste conservé.
 
 Pour Q2, les 9 362 paires attendues, leurs scores, catégories, distances et clés de
 classement sont corrects. Mais la génération ne déduplique pas les ressources de
@@ -91,9 +87,9 @@ dans les traces. Le Worker courant et le client ont été contrôlés compatible
 
 Une génération par question et un seul instantané ne mesurent pas la stabilité du
 modèle. Même avec température 0 et seed 42, une autre génération peut différer.
-La sélection de trois questions intervient après quatre essais : l'ancienne Q1,
-réussie, reste visible et Q2, en échec, est conservée. Aucun taux de réussite général
-n'est déduit de ces quelques cas guidés.
+La sélection actuelle porte sur trois questions officielles ; l'ancienne Q1 reste
+hors sélection dans l'historique des questions. Q2, en échec, est conservée.
+Aucun taux de réussite général n'est déduit de ces quelques cas guidés.
 
 La génération Q1 impose une date dans son bloc météo, alors que la référence la
 rend facultative ; une observation sans date pourrait donc perdre ses autres

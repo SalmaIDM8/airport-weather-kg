@@ -54,8 +54,8 @@ inspection pour une autre génération.
 
 L'[évaluation](EVALUATION.md) relie les traces originales et explique les limites :
 prompt guidé, une génération par question, un seul instantané et équivalence des
-réponses plutôt que preuve de correction générale. Les dossiers d'expériences
-gardent les anciens identifiants Q2/Q4/Q6 ; les questions officielles sont Q1/Q2/Q3.
+réponses plutôt que preuve de correction générale. Les dossiers d'expériences suivent la numérotation officielle Q1/Q2/Q3 ; les traces
+conservent leurs identifiants historiques Q2/Q4/Q6.
 L'ancienne Q1 reste un complément sous `cases.extra.json`, identifiant `historical_q1`.
 
 Chaque utilisation crée un dossier sous `runs/` : question, requête HTTP, prompt

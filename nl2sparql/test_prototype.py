@@ -23,7 +23,7 @@ class ExtractionTests(ArtifactTests):
         paths = {path.relative_to(ROOT).as_posix() for path in included()}
         self.assertIn("validation/run-corese.ps1", paths)
         self.assertIn("queries/q3.rq", paths)
-        self.assertIn("nl2sparql/experiments/q4-cloudflare-2026-12-04/evaluation.json", paths)
+        self.assertIn("nl2sparql/experiments/q2-cloudflare-from-q4-2026-12-04/evaluation.json", paths)
         self.assertNotIn("nl2sparql/FINALISATION.md", paths)
         self.assertNotIn("nl2sparql/HISTORIQUE.md", paths)
         self.assertNotIn("nl2sparql/cloudflare/LOCAL_CHECKS.json", paths)
@@ -123,8 +123,9 @@ class EvaluationTests(unittest.TestCase):
 
     def test_recorded_official_experiments_keep_their_verdicts(self):
         experiments = ROOT / "nl2sparql/experiments"
-        cases = [("q2", "q2-cloudflare-user-agent-2026-12-04"),
-                 ("q4", "q4-cloudflare-2026-12-04"), ("q6", "q6-cloudflare-2026-12-04")]
+        cases = [("q2", "q1-cloudflare-from-q2-2026-12-04"),
+                 ("q4", "q2-cloudflare-from-q4-2026-12-04"),
+                 ("q6", "q3-cloudflare-from-q6-2026-12-04")]
         current_ids = {"q2": "q1", "q4": "q2", "q6": "q3"}
         for name, folder in cases:
             with self.subTest(case=name):
